@@ -21,6 +21,8 @@ public actor QuotaVendorService {
         var checkedMs: Int64?
         /// Gemini: the project of the current token, learned once per token.
         var geminiProject: (credential: QuotaFingerprint, project: String?)?
+        /// MiniMax Code: the personal `op_group_id` of the current token, learned once per token.
+        var mcodeGroup: (credential: QuotaFingerprint, opGroupId: String?)?
     }
 
     let environment: QuotaVendorEnvironment
@@ -174,6 +176,7 @@ public actor QuotaVendorService {
         }
         state.cadence.record(result.outcome, nowMs: round.nowMs, credential: result.credential)
         if let project = result.geminiProject { state.geminiProject = (result.credential, project) }
+        if let group = result.mcodeGroup { state.mcodeGroup = (result.credential, group) }
         forgottenTokens.formUnion(result.forgetTokens)
         let host = state.reading.host ?? result.route.host(region: round.zaiRegion, site: result.site)
         switch result.outcome {

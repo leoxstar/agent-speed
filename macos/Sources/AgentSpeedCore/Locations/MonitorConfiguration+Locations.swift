@@ -226,12 +226,24 @@ extension MonitorConfiguration {
     // MARK: - Sources
 
     var readsOpenclaw: Bool { enabledSources.contains(.openclaw) }
+    /// MiniMax Code's roots (METRICS 2, 4.22): the automatic database and every user location, each once.
+    var resolvedMCodeRoots: [MCodeRoot] {
+        var seen: Set<MCodeRoot> = []
+        return locations[.mcode].flatMap { location -> [MCodeRoot] in
+            switch location {
+            case .automatic: mcodeAutomaticRoots ?? TranscriptLocations.defaultMCodeRoots
+            case .path(let path): [.location(TranscriptDiscovery.normalizedRoot(path))]
+            }
+        }.filter { seen.insert($0).inserted }
+    }
+
     var readsHermes: Bool { enabledSources.contains(.hermes) }
     var readsOpencode: Bool { enabledSources.contains(.opencode) }
     var readsZcode: Bool { enabledSources.contains(.zcode) }
     var readsDevin: Bool { enabledSources.contains(.devin) }
     var readsQoder: Bool { enabledSources.contains(.qoder) }
     var readsOpenbitfun: Bool { enabledSources.contains(.openbitfun) }
+    var readsMCode: Bool { enabledSources.contains(.mcode) }
 
     func reads(_ family: TranscriptFamily) -> Bool {
         family.sources.contains { enabledSources.contains($0) }
@@ -250,6 +262,7 @@ extension MonitorConfiguration {
             || resolvedDevinRoots != other.resolvedDevinRoots
             || resolvedQoderRoots != other.resolvedQoderRoots
             || resolvedOpenbitfunRoots != other.resolvedOpenbitfunRoots
+            || resolvedMCodeRoots != other.resolvedMCodeRoots
     }
 }
 

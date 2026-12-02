@@ -218,6 +218,15 @@ ColumnLayout {
         sourceActive: rows.enabled("qoder") || rows.enabled("qoderCli")
         onToggledTo: (on) => on ? rows.askCookies(switchKey) : rows.set(switchKey, false)
     }
+    QuotaRow {
+        visible: rows.has("mcode")
+        switchKey: "quotaMcode"
+        title: S.tr2(S.rev, "settings.quota.mcode")
+        hint: S.tr2(S.rev, "settings.quota.mcode.hint")
+        unverified: true
+        sourceActive: rows.enabled("mcode")
+        onToggledTo: (on) => rows.set(switchKey, on)
+    }
 
     // ZCode's key and region labels share one column.
     Item {

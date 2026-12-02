@@ -46,6 +46,9 @@ public sealed partial class QuotaVendorService
         /// <summary>Gemini: the project of the current token, learned once per token.</summary>
         public (QuotaFingerprint Credential, string? Project)? GeminiProject { get; set; }
 
+        /// <summary>MiniMax Code: the <c>op_group_id</c> of the current token, learned once per token.</summary>
+        public (QuotaFingerprint Credential, string? OpGroupId)? MCodeGroup { get; set; }
+
         /// <summary>Token routes: the sign-in file's size and time when it was last read; a change reads it again at once.</summary>
         public CredentialStamp? Stamp { get; set; }
 
@@ -337,6 +340,11 @@ public sealed partial class QuotaVendorService
         if (result.GeminiProject.Learned)
         {
             state.GeminiProject = (result.Credential, result.GeminiProject.Project);
+        }
+
+        if (result.MCodeGroup.Learned)
+        {
+            state.MCodeGroup = (result.Credential, result.MCodeGroup.OpGroupId);
         }
 
         _forgottenTokens.UnionWith(result.ForgetTokens);

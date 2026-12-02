@@ -81,12 +81,12 @@ public class BarQuotaBlockTests
     [Fact]
     public void OnlyAQuotaSourceIsAChoice()
     {
-        Assert.Equal(13, QuotaSettings.Sources.Count);
+        Assert.Equal(14, QuotaSettings.Sources.Count);
         Assert.Null((AppSettings.Default with { BarQuota = SourceKind.DeepSeek }).Validated().BarQuota);
         Assert.Equal(BarQuotaPercent.Used, (AppSettings.Default with { BarQuotaPercent = (BarQuotaPercent)7 }).Validated().BarQuotaPercent);
         Assert.Equal("off", BarQuotaSettings.Key(SourceKind.OpenCode));
         Assert.Equal(["codex", "claudeCode", "claudeDesktop", "gemini", "antigravity", "workbuddy", "zcode", "kimi", "grokBuild", "droid", "devin",
-            "qoder", "qoderCli"], QuotaSettings.Sources.Select(s => BarQuotaSettings.Key(s)));
+            "qoder", "qoderCli", "mcode"], QuotaSettings.Sources.Select(s => BarQuotaSettings.Key(s)));
         Assert.All(QuotaSettings.Sources, s => Assert.Equal(s, BarQuotaSettings.Parse(BarQuotaSettings.Key(s))));
     }
 

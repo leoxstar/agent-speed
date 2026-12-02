@@ -23,7 +23,7 @@ internal sealed partial class AppController
     private static readonly SourceKind[] SettingsCaptureSources =
     [
         SourceKind.GrokBuild, SourceKind.Devin, SourceKind.Antigravity, SourceKind.Kimi, SourceKind.Gemini, SourceKind.Droid, SourceKind.ZCode,
-        SourceKind.Qoder, SourceKind.QoderCli, SourceKind.WorkBuddy,
+        SourceKind.Qoder, SourceKind.QoderCli, SourceKind.WorkBuddy, SourceKind.MCode,
     ];
 
     /// <summary>The sources <c>quota2-settings-source-off</c> disables: a dimmed group of each kind of row, and the bridge that stays switchable.</summary>
@@ -165,6 +165,7 @@ internal sealed partial class AppController
             [QuotaRoute.Zcode] = QuotaRouteStatus.Denied(QuotaHosts.Zai),
             [QuotaRoute.Qoder] = QuotaRouteStatus.Of(QuotaStatusKind.BrowserProtected),
             [QuotaRoute.WorkBuddy] = QuotaRouteStatus.Of(QuotaStatusKind.BrowserLocked),
+            [QuotaRoute.MCode] = QuotaRouteStatus.Ok(now - 3 * 60_000),
         });
 
     private static QuotaSettings SettingsCaptureDefaults(QuotaSettings quota) => quota with
@@ -180,5 +181,6 @@ internal sealed partial class AppController
         ZcodeRegion = QuotaSettings.Default.ZcodeRegion,
         Qoder = QuotaSettings.Default.Qoder,
         WorkBuddy = QuotaSettings.Default.WorkBuddy,
+        MCode = QuotaSettings.Default.MCode,
     };
 }

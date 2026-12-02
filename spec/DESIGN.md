@@ -355,6 +355,11 @@ IDE's orchid and farther from the rest and the slate, and reads on both appearan
 against white: 3.1). Like every source it has no icon and no short name: its dot and `source.openbitfun` "OpenBitFun",
 in source order (METRICS 1) after CodeBuddy Code.
 
+MiniMax Code takes mauve `#C070C8` (the highest-separation accessible hue remaining across all twenty-two existing
+source colors and the slate `#7C8798`: OKLab distance 0.110 from its nearest neighbor Pi violet `#A855F7`; contrast
+against `#1E1E1E`: 5.1; against white: 3.3). Like every source it has no icon and no short name: its dot and
+`source.mcode` "MiniMax Code", in source order (METRICS 1) after OpenBitFun.
+
 The two WorkBuddy editions share one app icon, teal-green (`#0EC8A8` → `#05C890`), which is nearly Codex mint (OKLab
 distance about 0.04; the closest existing pair, coral and amber, is 0.11 apart). So both take a darker member of that teal family,
 which keeps them related to each other and to the brand: jade at the brand's hue for WorkBuddy, and ocean, bluer
@@ -2432,6 +2437,7 @@ rows, section 10); the file name is `agent-speed-history-<code>-<first date>-<la
 | `qoderCli` | `qoder-cli` |
 | `codebuddyCode` | `codebuddy-code` |
 | `openbitfun` | `openbitfun` |
+| `mcode` | `mcode` |
 
 Empty state (the range has neither token usage nor agent traffic, section 10): centered muted gauge glyph,
 `history.empty` and `history.empty.hint`. First launch after upgrading:
@@ -2954,7 +2960,8 @@ with Mica). Sections:
     - Grok Build: `settings.quota.grokBuild` (`quotaGrokBuild`, on), and indented under it
       `settings.quota.grokBuildLive` (`quotaGrokBuildLive`, off; disabled while the first is off).
     - Devin `settings.quota.devin`, Antigravity `settings.quota.antigravity`, Kimi Code `settings.quota.kimi`, Gemini
-      CLI `settings.quota.gemini`, Factory Droid `settings.quota.droid`: on.
+      CLI `settings.quota.gemini`, Factory Droid `settings.quota.droid`, MiniMax Code `settings.quota.mcode`
+      (`quotaMcode`): on.
     - ZCode: `settings.quota.zcode` (`quotaZcode`, off) with, while on:
       - a secure text field `settings.quota.zcode.key` (placeholder `settings.quota.zcode.keyPlaceholder`). A pasted
         key is saved to the secret store (QUOTAS 9.8) when the field loses focus or Return is pressed, and the field
@@ -3645,7 +3652,7 @@ changes width with the values.
 
   - **Choice.** Stored values `off` (default) or a quota source of this computer by its source key (`codex`,
     `claudeCode`, `claudeDesktop`, `grokBuild`, `devin`, `antigravity`, `kimi`, `gemini`, `droid`, `zcode`, `qoder`,
-    `qoderCli`, `workbuddy`); an unknown value reads as `off`. One source, as the dashboard lists them: each source its
+    `qoderCli`, `workbuddy`, `mcode`); an unknown value reads as `off`. One source, as the dashboard lists them: each source its
     own entry (Qoder IDE and Qoder CLI both, showing their one account), so a choice never depends on which agent runs.
     A remote host's quotas stay in Dashboard → Hosts (section 13): the bar is this computer's.
   - **Percent.** `settings.bar.quota.percent`: `used` (default, as the dashboard and the 額度 card show it, QUOTAS 7)

@@ -19,7 +19,7 @@ internal sealed class RootWatcher : IDisposable
         try
         {
             var database = naming is TranscriptNaming.OpenCodeDatabase or TranscriptNaming.AntigravityDatabase or TranscriptNaming.ZCodeDatabase
-                or TranscriptNaming.HermesLog or TranscriptNaming.DevinDatabase or TranscriptNaming.QoderDatabase;
+                or TranscriptNaming.HermesLog or TranscriptNaming.DevinDatabase or TranscriptNaming.QoderDatabase or TranscriptNaming.MCodeDatabase;
             watcher = new FileSystemWatcher(root)
             {
                 IncludeSubdirectories = !database,
@@ -65,6 +65,7 @@ internal sealed class RootWatcher : IDisposable
         TranscriptNaming.DroidSession => ["*" + Droid.DroidPaths.TranscriptExtension, "*" + Droid.DroidPaths.SidecarSuffix],
         TranscriptNaming.DevinDatabase => [Devin.DevinPaths.DatabaseName, Devin.DevinPaths.DatabaseName + Devin.DevinPaths.WalSuffix],
         TranscriptNaming.QoderDatabase => [Qoder.QoderPaths.DatabaseName, Qoder.QoderPaths.DatabaseName + Qoder.QoderPaths.WalSuffix],
+        TranscriptNaming.MCodeDatabase => [MCode.MCodePaths.DatabaseName, MCode.MCodePaths.DatabaseName + MCode.MCodePaths.WalSuffix],
 
         // Ledger files, metadata.json and turn files; never the *.lock files OpenBitFun holds while it writes.
         TranscriptNaming.OpenBitFunFiles => ["*.json"],

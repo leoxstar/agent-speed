@@ -73,6 +73,11 @@ add_library(agentspeed_base STATIC
     src/location_lists.cpp
     src/location_resolve.cpp
     src/locations.cpp
+    src/mcode_database.cpp
+    src/mcode_history.cpp
+    src/mcode_message.cpp
+    src/mcode_paths.cpp
+    src/mcode_source.cpp
     src/model.cpp
     src/modes.cpp
     src/money.cpp
@@ -81,6 +86,7 @@ add_library(agentspeed_base STATIC
     src/monitor_devin.cpp
     src/monitor_qoder.cpp
     src/monitor_openbitfun.cpp
+    src/monitor_mcode.cpp
     src/monitor_hosts.cpp
     src/monitor_remote.cpp
     src/monitor_snapshot.cpp
@@ -195,6 +201,7 @@ add_library(agentspeed_quota STATIC
     src/quota/vendors/gemini.cpp
     src/quota/vendors/grok.cpp
     src/quota/vendors/kimi.cpp
+    src/quota/vendors/mcode.cpp
     src/quota/vendors/values.cpp
     src/quota/vendors/zai.cpp
 )

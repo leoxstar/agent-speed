@@ -123,6 +123,7 @@ public static class SettingsSerializer
             w.WriteBoolean("qoderCli", s.QoderCliEnabled);
             w.WriteBoolean("codebuddyCode", s.CodeBuddyCodeEnabled);
             w.WriteBoolean("openbitfun", s.OpenBitFunEnabled);
+            w.WriteBoolean("mcode", s.MCodeEnabled);
             // The single folders of an earlier version go back exactly as loaded, so a downgrade still finds them (METRICS 2.1).
             foreach (var (folder, path) in s.LegacyRoots)
             {
@@ -225,6 +226,7 @@ public static class SettingsSerializer
             w.WriteString("quotaZcodeRegion", s.Quota.ZcodeRegion.Key());
             w.WriteBoolean("quotaQoder", s.Quota.Qoder);
             w.WriteBoolean("quotaWorkBuddy", s.Quota.WorkBuddy);
+            w.WriteBoolean("quotaMcode", s.Quota.MCode);
 
             ReportSettingsJson.Write(w, s.Report);
 
@@ -326,6 +328,7 @@ public static class SettingsSerializer
             QoderCliEnabled = ReadBool(sources, "qoderCli", d.QoderCliEnabled),
             CodeBuddyCodeEnabled = ReadBool(sources, "codebuddyCode", d.CodeBuddyCodeEnabled),
             OpenBitFunEnabled = ReadBool(sources, "openbitfun", d.OpenBitFunEnabled),
+            MCodeEnabled = ReadBool(sources, "mcode", d.MCodeEnabled),
             LegacyRoots = ReadLegacyRoots(sources),
             StoredLocations = root.TryGetProperty("sourceLocations", out var locations) ? LocationLists.Read(locations) : null,
             HistoryWindow = ReadWindowFrame(history is { } h ? Child(h, "window") : null),
@@ -387,6 +390,7 @@ public static class SettingsSerializer
                 ZcodeRegion = QuotaRequests.RegionOf(ReadString(root, "quotaZcodeRegion")),
                 Qoder = ReadBool(root, "quotaQoder", QuotaSettings.Default.Qoder),
                 WorkBuddy = ReadBool(root, "quotaWorkBuddy", QuotaSettings.Default.WorkBuddy),
+                MCode = ReadBool(root, "quotaMcode", QuotaSettings.Default.MCode),
             },
         };
     }

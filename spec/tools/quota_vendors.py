@@ -12,6 +12,7 @@ import math
 import re
 import subprocess
 from datetime import datetime, timezone
+from urllib.parse import quote
 
 DAY_MIN = 1440
 WEEK_MIN = 10080
@@ -544,3 +545,101 @@ GCM_VECTOR = {
     "plaintext": "session=gcm-cookie-value",
     "blob": "v10" + bytes(0xA0 + i for i in range(12)).hex(),
 }
+
+
+# ---------- 9.11 MiniMax Code (mcode) ----------
+
+MCODE_SIG_SALT = "I*7Cf%WZ#S&%1RlZJ&C2"
+
+
+def _md5_hex(text):
+    return hashlib.md5(text.encode("utf-8")).hexdigest()
+
+
+def _mcode_status_ok(body):
+    if not isinstance(body, dict):
+        return False
+    status_info = body.get("statusInfo")
+    if isinstance(status_info, dict) and is_number(status_info.get("code")) and status_info["code"] != 0:
+        return False
+    base_resp = body.get("base_resp")
+    if isinstance(base_resp, dict) and is_number(base_resp.get("status_code")) and base_resp["status_code"] != 0:
+        return False
+    return True
+
+
+def _trimmed(value):
+    return value.strip() if isinstance(value, str) and value.strip() else None
+
+
+def mcode_sign(path_and_query, body, unix_ms):
+    """Signing headers for MiniMax Code's Matrix identity/workspace requests (QUOTAS 9.11)."""
+    ts = int(unix_ms) // 1000
+    body_text = body or ""
+    yy_body = body_text if body_text else "{}"
+    encoded = quote(path_and_query, safe="-_.!~*'()")
+    yy = _md5_hex(f"{encoded}_{yy_body}{_md5_hex(str(int(unix_ms)))}ooui")
+    sig = _md5_hex(f"{ts}{MCODE_SIG_SALT}{body_text}")
+    return {"x-timestamp": str(ts), "x-signature": sig, "yy": yy}
+
+
+def mcode_user_id(body):
+    if not _mcode_status_ok(body):
+        return None
+    data = body.get("data") if isinstance(body.get("data"), dict) else {}
+    for container in (data.get("userInfo"), data.get("user_info"), body.get("userInfo"), body.get("user_info")):
+        if isinstance(container, dict):
+            uid = _trimmed(container.get("realUserID")) or _trimmed(container.get("real_user_id"))
+            if uid:
+                return uid
+    return None
+
+
+def mcode_billing_context(body):
+    if not _mcode_status_ok(body):
+        return None
+    data = body.get("data") if isinstance(body.get("data"), dict) else {}
+    workspaces = body.get("workspaces") if isinstance(body.get("workspaces"), list) else data.get("workspaces")
+    if not isinstance(workspaces, list):
+        return None
+    for ws in workspaces:
+        if not isinstance(ws, dict) or number(ws.get("workspace_type")) != 0:
+            continue
+        has_plan = ws.get("has_token_plan") if isinstance(ws.get("has_token_plan"), bool) else None
+        op_group = _trimmed(ws.get("op_group_id"))
+        if op_group is None and isinstance(ws.get("op_group_id"), (int, float)) and not isinstance(ws.get("op_group_id"), bool):
+            op_group = str(int(ws["op_group_id"]))
+        return {"hasTokenPlan": has_plan, "opGroupId": op_group}
+    return None
+
+
+def mcode_windows(body):
+    if not isinstance(body, dict):
+        return None
+    base_resp = body.get("base_resp")
+    if isinstance(base_resp, dict) and is_number(base_resp.get("status_code")) and base_resp["status_code"] != 0:
+        return None
+    remains = body.get("model_remains")
+    if not isinstance(remains, list):
+        return []
+    first = next((item for item in remains if isinstance(item, dict)), None)
+    if first is None:
+        return []
+    out = []
+    for prefix, reset_key, kind in (("current_interval", "end_time", "fiveHour"),
+                                    ("current_weekly", "weekly_end_time", "sevenDay")):
+        if number(first.get(f"{prefix}_status")) == 3:
+            continue
+        rem = number(first.get(f"{prefix}_remaining_percent"))
+        if rem is None:
+            total = number(first.get(f"{prefix}_total_count"))
+            avail = number(first.get(f"{prefix}_usage_count"))
+            if total is not None and total > 0 and avail is not None:
+                rem = avail / total * 100.0
+        if rem is None:
+            continue
+        used = 100.0 - min(100.0, max(0.0, rem))
+        raw_reset = number(first.get(reset_key))
+        resets = time_ms(raw_reset) if raw_reset is not None and raw_reset > 0 else None
+        out.append(win(kind, used, resets))
+    return out

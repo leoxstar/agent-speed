@@ -125,6 +125,96 @@ private:
     std::optional<std::optional<std::string>> project_;
 };
 
+class MCodeChain : public std::enable_shared_from_this<MCodeChain> {
+public:
+    MCodeChain(Context context, VendorService::FetchResult base, std::string token, requests::MCodeRegion region,
+               std::optional<std::string> opGroupId)
+        : context_(std::move(context)), base_(std::move(base)), token_(std::move(token)), region_(region),
+          opGroupId_(std::move(opGroupId)) {}
+
+    void start() {
+        if (opGroupId_ && !opGroupId_->empty()) {
+            remains();
+            return;
+        }
+        auto self = shared_from_this();
+        ask(context_, requests::mcodeUserInfo(token_.value(), region_, base_.startedMs), base_.startedMs,
+            [self](Answer answer) { self->onUserInfo(std::move(answer)); });
+    }
+
+private:
+    void onUserInfo(Answer answer) {
+        if (answer.outcome != Outcome::Success) {
+            finish(base_, answer);
+            deliver(context_, std::move(base_));
+            return;
+        }
+        const auto uid = vendors::mcodeUserId(answer.body->doc.root());
+        if (!uid) {
+            base_.outcome = Outcome::Failure;
+            deliver(context_, std::move(base_));
+            return;
+        }
+        auto self = shared_from_this();
+        ask(context_, requests::mcodeUserExtra(token_.value(), region_, *uid, base_.startedMs), base_.startedMs,
+            [self](Answer next) { self->onExtra(std::move(next)); });
+    }
+
+    void onExtra(Answer answer) {
+        if (answer.outcome != Outcome::Success) {
+            finish(base_, answer);
+            deliver(context_, std::move(base_));
+            return;
+        }
+        const auto billing = vendors::mcodeBilling(answer.body->doc.root());
+        if (!billing) {
+            base_.outcome = Outcome::Failure;
+            deliver(context_, std::move(base_));
+            return;
+        }
+        if (billing->hasTokenPlan && !*billing->hasTokenPlan) {
+            base_.outcome = Outcome::Success;
+            base_.windows.clear();
+            base_.observedMs = answer.dateMs.value_or(answer.receivedMs);
+            deliver(context_, std::move(base_));
+            return;
+        }
+        if (!billing->opGroupId || billing->opGroupId->empty()) {
+            base_.outcome = Outcome::Failure;
+            deliver(context_, std::move(base_));
+            return;
+        }
+        opGroupId_ = billing->opGroupId;
+        base_.mcodeGroup = opGroupId_;
+        remains();
+    }
+
+    void remains() {
+        auto self = shared_from_this();
+        ask(context_, requests::mcodeRemains(token_.value(), region_, *opGroupId_), base_.startedMs,
+            [self](Answer answer) { self->onRemains(std::move(answer)); });
+    }
+
+    void onRemains(Answer answer) {
+        finish(base_, answer);
+        if (answer.outcome == Outcome::Success) {
+            if (auto windows = vendors::mcodeWindows(answer.body->doc.root())) {
+                base_.windows = std::move(*windows);
+                base_.observedMs = answer.dateMs.value_or(answer.receivedMs);
+            } else {
+                base_.outcome = Outcome::Failure;
+            }
+        }
+        deliver(context_, std::move(base_));
+    }
+
+    Context context_;
+    VendorService::FetchResult base_;
+    Secret token_;
+    requests::MCodeRegion region_;
+    std::optional<std::string> opGroupId_;
+};
+
 // The report's outcome replaces the servers'; `done` keeps no reference to the report, whose thread calls it.
 void runReport(const Context& context, VendorService::FetchResult base, const std::shared_ptr<AgyReport>& reporter) {
     auto held = std::make_shared<VendorService::FetchResult>(std::move(base));
@@ -251,6 +341,11 @@ void single(const Context& context, VendorService::FetchResult base, http::Reque
 void gemini(const Context& context, VendorService::FetchResult base, std::string token,
             std::optional<std::optional<std::string>> project) {
     std::make_shared<GeminiChain>(context, std::move(base), std::move(token), std::move(project))->start();
+}
+
+void mcode(const Context& context, VendorService::FetchResult base, std::string token, requests::MCodeRegion region,
+           std::optional<std::string> opGroupId) {
+    std::make_shared<MCodeChain>(context, std::move(base), std::move(token), region, std::move(opGroupId))->start();
 }
 
 void antigravity(const Context& context, VendorService::FetchResult base, std::vector<AntigravityServer> servers,

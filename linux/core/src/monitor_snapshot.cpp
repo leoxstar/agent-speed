@@ -389,6 +389,11 @@ Warnings Monitor::warnings() const {
         malformed += openBitFun_->malformedLines();
         unreadable += openBitFun_->unreadableCount();
     }
+    if (mcode_) {
+        malformed += mcode_->malformedRows();
+        unreadable += mcode_->unreadableCount();
+        if (mcode_->unsupported()) w.unsupported.push_back(SourceKind::MCode);
+    }
     w.malformedLines = malformed;
     w.unreadableFiles = unreadable;
     return w;

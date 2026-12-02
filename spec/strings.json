@@ -8135,5 +8135,29 @@
     "zh-Hans": "主机上找不到 HTTPS 证书，无法查询",
     "en": "No HTTPS certificates on the host, so it cannot ask",
     "ja": "ホストに HTTPS 証明書がないため問い合わせできません"
+  },
+  "source.mcode": {
+    "zh-Hant": "MiniMax Code",
+    "zh-Hans": "MiniMax Code",
+    "en": "MiniMax Code",
+    "ja": "MiniMax Code"
+  },
+  "settings.sources.mcodeHint": {
+    "zh-Hant": "讀取 MiniMax Code 的 runtime-state.sqlite 資料庫（預設 ~/.minimax/v2/sqlite/runtime-state.sqlite）。只讀用量數字與時間，不讀對話內容，也不會修改任何檔案。",
+    "zh-Hans": "读取 MiniMax Code 的 runtime-state.sqlite 数据库（默认 ~/.minimax/v2/sqlite/runtime-state.sqlite）。只读用量数字与时间，不读对话内容，也不会修改任何文件。",
+    "en": "Reads MiniMax Code's runtime-state.sqlite database (default ~/.minimax/v2/sqlite/runtime-state.sqlite). Only usage numbers and timing are read, never conversations, and nothing is changed.",
+    "ja": "MiniMax Code の runtime-state.sqlite データベース（既定 ~/.minimax/v2/sqlite/runtime-state.sqlite）を読み取ります。使用量と時刻のみを読み、会話内容は読まず、ファイルも変更しません。"
+  },
+  "settings.quota.mcode": {
+    "zh-Hant": "顯示 MiniMax Code 額度",
+    "zh-Hans": "显示 MiniMax Code 额度",
+    "en": "Show MiniMax Code quota",
+    "ja": "MiniMax Code の利用枠を表示"
+  },
+  "settings.quota.mcode.hint": {
+    "zh-Hant": "使用 MiniMax Code 本機登入憑證向 MiniMax Coding Plan 查詢 5h 與 7d 額度，僅唯讀、不重新整理權杖。",
+    "zh-Hans": "使用 MiniMax Code 本地登录凭证向 MiniMax Coding Plan 查询 5h 与 7d 额度，仅只读、不刷新令牌。",
+    "en": "Asks MiniMax's Coding Plan API with MiniMax Code's own sign-in, which is only read, never refreshed.",
+    "ja": "MiniMax Code 自身のサインインで MiniMax Coding Plan API に 5h／7d の利用枠を問い合わせます（読み取り専用でトークンは更新しません）。"
   }
 }

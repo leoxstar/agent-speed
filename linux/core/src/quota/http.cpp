@@ -10,9 +10,10 @@ namespace agentspeed::quota::http {
 
 namespace {
 
-constexpr std::array<std::string_view, 8> kHosts = {
+constexpr std::array<std::string_view, 12> kHosts = {
     "cli-chat-proxy.grok.com", "api.kimi.com", "cloudcode-pa.googleapis.com", "api.factory.ai",
     "api.z.ai",                "open.bigmodel.cn", "qoder.com",           "qoder.com.cn",
+    "agent.minimaxi.com",      "www.minimaxi.com", "agent.minimax.io",    "platform.minimax.io",
 };
 constexpr std::string_view kWorkBuddyHost = "www.workbuddy.cn";
 constexpr std::string_view kLoopback = "127.0.0.1";

@@ -37,6 +37,7 @@ constexpr const char* kDevinFamily = "devin";
 constexpr const char* kQoderFamily = "qoder";
 constexpr const char* kOpenBitFunFamily = "openbitfun";
 constexpr const char* kOpenBitFunAgentFamily = "openbitfunAgent";
+constexpr const char* kMCodeFamily = "mcode";
 
 const char* familyName(RootFamily family) {
     switch (family) {
@@ -61,6 +62,7 @@ const char* familyName(RootFamily family) {
         case RootFamily::QoderCli: return "QoderCli";
         case RootFamily::CodeBuddyCode: return "CodeBuddyCode";
         case RootFamily::OpenBitFun: return "OpenBitFun";
+        case RootFamily::MCode: return "MCode";
     }
     return "?";
 }
@@ -238,6 +240,7 @@ struct Analyzer::Work {
         std::vector<std::string> agents;
     };
     std::vector<OpenBitFunWork> openBitFun;
+    std::vector<MCodeSession> mcode;
     std::set<std::int64_t> replaced;
 };
 
@@ -370,8 +373,10 @@ Report Analyzer::run(const SourceLocations& locations, const std::set<SourceKind
     planDevin(locations, enabled, zoneChanged, work, report);
     planQoder(locations, enabled, zoneChanged, work, report);
     planOpenBitFun(locations, enabled, zoneChanged, work, report);
+    planMCode(locations, enabled, zoneChanged, work, report);
     report.filesPlanned = static_cast<int>(work.files.size() + work.openClaw.size() + work.hermes.size() + work.zcode.size() +
-                                           work.openCode.size() + work.devin.size() + work.qoder.size() + work.openBitFun.size());
+                                           work.openCode.size() + work.devin.size() + work.qoder.size() + work.openBitFun.size() +
+                                           work.mcode.size());
     progress_ = progress;
     struct Reset {
         std::function<void(int, int)>& progress;
@@ -391,6 +396,7 @@ Report Analyzer::run(const SourceLocations& locations, const std::set<SourceKind
         if (!report.cancelled) analyzeDevin(work, ledger, labeler, report);
         if (!report.cancelled) analyzeQoder(work, ledger, labeler, report);
         if (!report.cancelled) analyzeOpenBitFun(work, ledger, labeler, report);
+        if (!report.cancelled) analyzeMCode(work, ledger, labeler, report);
     } catch (...) {
         flush(pending_);
         throw;
@@ -724,6 +730,40 @@ void Analyzer::planQoder(const SourceLocations& locations, const std::set<Source
 // METRICS 4.18 History: one entry per chat session; each database owns its calls' keys.
 void Analyzer::analyzeQoder(Work& work, KeyLedger& ledger, const DayLabeler& labeler, Report& report) {
     analyzeSessions(work.qoder, kQoderFamily, SourceKind::Qoder, ledger, labeler, report);
+}
+
+void Analyzer::planMCode(const SourceLocations& locations, const std::set<SourceKind>& enabled, bool force, Work& work, Report& report) {
+    if (!enabled.contains(SourceKind::MCode)) return;
+    work.mcode = mcodePlanner_.plan(locations.mcodeRoots, [&](const std::string& key, std::int64_t size, std::int64_t modified) {
+        return unchanged(previousOf(key), kMCodeFamily, size, modified, force, std::nullopt);
+    });
+    report.filesDiscovered += mcodePlanner_.discovered();
+    report.filesUnreadable += mcodePlanner_.unreadable();
+    for (const auto& session : work.mcode) {
+        if (const auto* previous = previousOf(session.key)) work.replaced.insert(previous->id);
+    }
+}
+
+void Analyzer::analyzeMCode(Work& work, KeyLedger& ledger, const DayLabeler& labeler, Report& report) {
+    for (auto& session : work.mcode) {
+        std::vector<ParsedResponse> responses;
+        for (auto& response : session.responses) {
+            std::string owner;
+            if (ledger.tryClaim(response.key, session.key, &owner) || owner == session.key) responses.push_back(std::move(response));
+        }
+        StoredFile entry;
+        entry.path = session.key;
+        entry.family = kMCodeFamily;
+        entry.size = session.size;
+        entry.modified = session.modified;
+        entry.version = kVersion;
+        contribute(entry, responses, SourceKind::MCode, labeler);
+        entry.perf = emittedRecords(responses, SourceKind::MCode, labeler);
+        keep(std::move(entry), ledger.finish(session.key));
+        ++report.sessionsAnalyzed;
+        advance(report);
+        if (pending_.size() >= 256) flush(pending_);
+    }
 }
 
 void Analyzer::planOpenBitFun(const SourceLocations& locations, const std::set<SourceKind>& enabled, bool force, Work& work, Report& report) {

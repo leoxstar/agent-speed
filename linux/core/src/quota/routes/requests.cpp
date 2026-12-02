@@ -2,6 +2,8 @@
 
 #include <cstdio>
 
+#include "agentspeed/quota/vendors/parsers.hpp"
+
 namespace agentspeed::quota::requests {
 
 namespace {
@@ -36,6 +38,10 @@ std::optional<ZaiRegion> zaiRegionFromId(std::string_view id) {
 }
 
 std::string_view zaiHost(ZaiRegion region) { return region == ZaiRegion::Global ? hosts::kZai : hosts::kBigModel; }
+
+std::string_view mcodeRegionId(MCodeRegion region) { return region == MCodeRegion::Cn ? "cn" : "en"; }
+std::string_view mcodeAgentHost(MCodeRegion region) { return region == MCodeRegion::Cn ? hosts::kMCodeAgentCn : hosts::kMCodeAgentEn; }
+std::string_view mcodeOpenHost(MCodeRegion region) { return region == MCodeRegion::Cn ? hosts::kMCodeOpenCn : hosts::kMCodeOpenEn; }
 
 std::string jsonQuoted(std::string_view text) {
     std::string out = "\"";
@@ -94,6 +100,30 @@ std::optional<http::Request> qoderCredits(std::string_view cookie, std::string_v
 http::Request workBuddySummary(std::string_view cookie, std::string_view browserUserAgent) {
     return make(http::Method::Post, https(hosts::kWorkBuddy, "/billing/meter/get-user-resource-summary"),
                 {header("Content-Type", kJson), header("Cookie", cookie), header("User-Agent", browserUserAgent)}, "{}");
+}
+
+http::Request mcodeUserInfo(std::string_view token, MCodeRegion region, std::int64_t unixMs) {
+    const auto pq = vendors::mcodeMatrixPathAndQuery("/v1/api/user/info", region == MCodeRegion::Cn, unixMs);
+    const auto sig = vendors::mcodeSign(pq, "", unixMs);
+    return make(http::Method::Get, https(mcodeAgentHost(region), pq),
+                {header("Accept", kJson), header("token", token), header("x-timestamp", sig.timestamp),
+                 header("x-signature", sig.sig), header("yy", sig.yy)});
+}
+
+http::Request mcodeUserExtra(std::string_view token, MCodeRegion region, std::string_view userId, std::int64_t unixMs) {
+    const auto pq = vendors::mcodeMatrixPathAndQuery("/matrix/api/v1/user/get_user_extra_info", region == MCodeRegion::Cn, unixMs,
+                                                     std::string(userId));
+    const auto sig = vendors::mcodeSign(pq, "{}", unixMs);
+    return make(http::Method::Post, https(mcodeAgentHost(region), pq),
+                {header("Accept", kJson), header("Content-Type", kJson), header("token", token),
+                 header("x-timestamp", sig.timestamp), header("x-signature", sig.sig), header("yy", sig.yy)},
+                "{}");
+}
+
+http::Request mcodeRemains(std::string_view token, MCodeRegion region, std::string_view opGroupId) {
+    return make(http::Method::Get,
+                https(mcodeOpenHost(region), "/v1/api/openplatform/coding_plan/remains?business=Agent&device_platform=mcode"),
+                {header("Accept", kJson), bearer(token), header("X-Group-Id", opGroupId)});
 }
 
 std::optional<http::Request> antigravity(AntigravityCall call, std::string_view scheme, int port,

@@ -42,6 +42,9 @@ internal sealed class FetchResult(QuotaRoute route, QuotaFingerprint credential,
     /// <summary>Gemini: the project learned for this token (<c>Learned</c> false when none was asked).</summary>
     public (bool Learned, string? Project) GeminiProject { get; set; }
 
+    /// <summary>MiniMax Code: the <c>op_group_id</c> learned for this token.</summary>
+    public (bool Learned, string? OpGroupId) MCodeGroup { get; set; }
+
     public HashSet<int> ForgetTokens { get; } = [];
 
     /// <summary>The service's generation of the route when the plan was made; a forgotten route drops late results.</summary>
@@ -291,6 +294,85 @@ internal sealed class BrowserFetch(QuotaRoute route, QuotaFingerprint credential
 
         var result = await new SingleFetch(Route, fingerprint, request, parse).RunAsync(transport, now, cancellationToken).ConfigureAwait(false);
         result.Site = session.Site;
+        return result;
+    }
+}
+
+/// <summary>MiniMax Code: <c>user/info</c> + <c>get_user_extra_info</c> (when <c>op_group_id</c> is not cached), then <c>coding_plan/remains</c>.</summary>
+internal sealed class MCodeFetch(
+    QuotaFingerprint credential, string token, MCodeRegion region, (bool Known, string? OpGroupId) known, string userAgent)
+    : FetchPlan(QuotaRoute.MCode, credential)
+{
+    protected override async Task<FetchResult> ExecuteAsync(IQuotaHttpTransport transport, Func<long> now, CancellationToken cancellationToken)
+    {
+        var opGroupId = known.OpGroupId;
+        var learned = false;
+        var site = region.OpenPlatformHost();
+        if (!known.Known)
+        {
+            var info = await AskAsync(QuotaRequests.MCodeUserInfo(token, region, now()), transport, now, cancellationToken).ConfigureAwait(false);
+            using var infoBody = info.Body;
+            if (info.Outcome != QuotaCadence.Outcome.Success || infoBody is null || MCodeQuota.UserId(infoBody.RootElement) is not { } userId)
+            {
+                return new FetchResult(Route, Credential, info.Outcome == QuotaCadence.Outcome.Denied ? QuotaCadence.Outcome.Denied : QuotaCadence.Outcome.Failure)
+                {
+                    StatusCode = info.Status,
+                    Site = site,
+                };
+            }
+
+            var extra = await AskAsync(QuotaRequests.MCodeUserExtraInfo(token, region, userId, now()), transport, now, cancellationToken).ConfigureAwait(false);
+            using var extraBody = extra.Body;
+            if (extra.Outcome != QuotaCadence.Outcome.Success || extraBody is null || MCodeQuota.Billing(extraBody.RootElement) is not { } ctx)
+            {
+                return new FetchResult(Route, Credential, extra.Outcome == QuotaCadence.Outcome.Denied ? QuotaCadence.Outcome.Denied : QuotaCadence.Outcome.Failure)
+                {
+                    StatusCode = extra.Status,
+                    Site = site,
+                };
+            }
+
+            if (ctx.HasTokenPlan == false)
+            {
+                return new FetchResult(Route, Credential, QuotaCadence.Outcome.Success)
+                {
+                    StatusCode = extra.Status,
+                    Site = site,
+                    ObservedMs = extra.DateMs ?? extra.ArrivedMs,
+                    MCodeGroup = (true, ctx.OpGroupId),
+                };
+            }
+
+            if (string.IsNullOrEmpty(ctx.OpGroupId))
+            {
+                return new FetchResult(Route, Credential, QuotaCadence.Outcome.Failure) { StatusCode = extra.Status, Site = site };
+            }
+
+            opGroupId = ctx.OpGroupId;
+            learned = true;
+        }
+
+        var answer = await AskAsync(QuotaRequests.MCodeRemains(token, region, opGroupId, userAgent), transport, now, cancellationToken).ConfigureAwait(false);
+        using var body = answer.Body;
+        var result = new FetchResult(Route, Credential, answer.Outcome)
+        {
+            StatusCode = answer.Status,
+            Site = site,
+            MCodeGroup = (learned, opGroupId),
+        };
+        if (answer.Outcome == QuotaCadence.Outcome.Success)
+        {
+            if (body is not null && MCodeQuota.Windows(body.RootElement) is { } windows)
+            {
+                result.Windows = windows;
+                result.ObservedMs = answer.DateMs ?? answer.ArrivedMs;
+            }
+            else
+            {
+                result.Outcome = QuotaCadence.Outcome.Failure;
+            }
+        }
+
         return result;
     }
 }

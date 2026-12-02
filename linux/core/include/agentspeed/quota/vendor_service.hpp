@@ -34,10 +34,11 @@ namespace agentspeed::quota {
 
 // One reader per switch. Grok Build's log and its live request share the `grokBuild` snapshot (the newer wins);
 // Qoder's one account serves both Qoder sources.
-enum class VendorRoute : std::uint8_t { GrokBuild, GrokBuildLive, Devin, Antigravity, Kimi, Gemini, Droid, Zcode, Qoder, WorkBuddy };
-inline constexpr std::array<VendorRoute, 10> kVendorRoutes = {
+enum class VendorRoute : std::uint8_t { GrokBuild, GrokBuildLive, Devin, Antigravity, Kimi, Gemini, Droid, Zcode, Qoder, WorkBuddy, MCode };
+inline constexpr std::array<VendorRoute, 11> kVendorRoutes = {
     VendorRoute::GrokBuild, VendorRoute::GrokBuildLive, VendorRoute::Devin, VendorRoute::Antigravity, VendorRoute::Kimi,
     VendorRoute::Gemini,    VendorRoute::Droid,         VendorRoute::Zcode, VendorRoute::Qoder,       VendorRoute::WorkBuddy,
+    VendorRoute::MCode,
 };
 std::string_view vendorRouteId(VendorRoute route);
 SourceKind vendorRouteSource(VendorRoute route);

@@ -8,6 +8,7 @@
 #include "agentspeed/harness.hpp"
 #include "agentspeed/location_lists.hpp"
 #include "agentspeed/locations.hpp"
+#include "agentspeed/mcode.hpp"
 #include "agentspeed/openbitfun.hpp"
 #include "agentspeed/opencode.hpp"
 #include "agentspeed/qoder.hpp"
@@ -33,6 +34,8 @@ std::string namedRoot(const std::string& path, RootFamily list) {
         case RootFamily::Devin: return devin::Root::location(path).databaseNow().value_or(fsx::join(path, devin::kDatabaseName));
         // A Qoder IDE data folder, its `SharedClientCache` folder and its `cache/db` folder name one `local.db`.
         case RootFamily::Qoder: return qoder::databaseOf(path).value_or(qoder::expectedDatabaseOf(path));
+        // A MiniMax Code data dir, v2, sqlite folder or runtime-state.sqlite name one database.
+        case RootFamily::MCode: return mcode::databaseOf(path).value_or(mcode::canonicalDatabasePath(path));
         default: return userRoot(path, list);
     }
 }

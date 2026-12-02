@@ -25,6 +25,9 @@ public sealed class QuotaVendorServiceTests
             "/v1/billing" => ScriptedQuotaTransport.Json(Body("grokApi")),
             "/api/v2/me/usages/big_model_credits" => ScriptedQuotaTransport.Json(Body("qoder")),
             "/billing/meter/get-user-resource-summary" => ScriptedQuotaTransport.Json(Body("workbuddy")),
+            "/v1/api/user/info" => ScriptedQuotaTransport.Json(Body("mcodeUserInfo")),
+            "/matrix/api/v1/user/get_user_extra_info" => ScriptedQuotaTransport.Json(Body("mcodeExtra")),
+            "/v1/api/openplatform/coding_plan/remains" => ScriptedQuotaTransport.Json(Body("mcode")),
             _ when r.IsLoopback => ScriptedQuotaTransport.Json(Body("antigravity")),
             _ => QuotaHttpResponse.Of(404),
         };
@@ -396,5 +399,23 @@ public sealed class QuotaVendorServiceTests
         h.Variables["FACTORY_API_KEY"] = " fk-env ";
         await h.RoundAsync(On(QuotaRoute.Droid));
         Assert.Equal("Bearer fk-env", Assert.Single(h.Scripted.Requests).Header("Authorization"));
+    }
+
+    [Fact]
+    public async Task MCodeLearnsItsGroupIdOncePerToken()
+    {
+        using var h = Harness();
+        var mcode = On(QuotaRoute.MCode);
+        var readings = await h.RoundAsync(mcode);
+        Assert.NotNull(readings.Snapshot(SourceKind.MCode));
+        Assert.Equal(2, readings.Snapshot(SourceKind.MCode)!.Windows.Count);
+        h.Now += 5 * Minute;
+        await h.RoundAsync(mcode);
+        var paths = h.Scripted.Requests.Select(r => r.Url.AbsolutePath).ToList();
+        Assert.Equal(
+            ["/v1/api/user/info", "/matrix/api/v1/user/get_user_extra_info", "/v1/api/openplatform/coding_plan/remains", "/v1/api/openplatform/coding_plan/remains"],
+            paths);
+        Assert.Equal("9001234567", h.Scripted.Requests[^1].Header("X-Group-Id"));
+        Assert.Equal("Bearer mcode-tok", h.Scripted.Requests[^1].Header("Authorization"));
     }
 }

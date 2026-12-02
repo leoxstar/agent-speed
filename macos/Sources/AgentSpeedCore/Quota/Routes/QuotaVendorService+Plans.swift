@@ -7,6 +7,8 @@ struct FetchPlan: Sendable {
         case single(QuotaHTTPRequest, parse: @Sendable (JSONValue, Int64) -> [QuotaWindow]?)
         /// `loadCodeAssist` (when the token's project is not known yet), then `retrieveUserQuota`.
         case gemini(token: String, project: String??, userAgent: String)
+        /// MiniMax Code: `user/info` + `get_user_extra_info` (when `op_group_id` is not known yet), then `coding_plan/remains`.
+        case mcode(token: String, region: MCodeQuota.Region, opGroupId: String??, userAgent: String)
         /// The servers' addresses in order, until one answers; else agy's usage report when it may run.
         case antigravity([AntigravityServer], userAgent: String, report: (any AntigravityReporting)?)
         /// The browser's session, read off the actor (macOS may ask for a keychain item meanwhile), then one request
@@ -36,6 +38,7 @@ struct FetchResult: Sendable {
     var observedMs: Int64?
     var statusCode: Int?
     var geminiProject: String??
+    var mcodeGroup: String??
     var forgetTokens: Set<Int32> = []
 }
 
@@ -100,6 +103,19 @@ extension QuotaVendorService {
             return antigravityPlan(round, &state)
         case .qoder, .workbuddy:
             return browserPlan(route, round, &state)
+        case .mcode:
+            guard let found = QuotaCredentials.mcode(home: env.home, environment: env.variables),
+                  let token = credential(found.token, &state) else {
+                state.reading.status = .noCredential
+                state.reading.signedIn = false
+                return nil
+            }
+            guard !expired(token, now: now, &state) else { return nil }
+            let fingerprint = QuotaFingerprint(token.value + "|" + found.region.rawValue)
+            guard gate(route, round, credential: fingerprint, state: &state, site: found.region.openPlatformHost) else { return nil }
+            let known: String?? = state.mcodeGroup.flatMap { $0.credential == fingerprint ? .some($0.opGroupId) : nil }
+            return FetchPlan(route: route, credential: fingerprint,
+                             kind: .mcode(token: token.value, region: found.region, opGroupId: known, userAgent: ua))
         }
     }
 
@@ -237,7 +253,56 @@ extension FetchPlan {
             return await antigravity(servers, userAgent: userAgent, report: report, transport, now: now)
         case .browser(let reader, let sites, let refused, let userAgent):
             return await browser(reader, sites: sites, refused: refused, userAgent: userAgent, transport, now: now)
+        case .mcode(let token, let region, let known, let userAgent):
+            return await mcode(token: token, region: region, known: known, userAgent: userAgent, transport, now: now)
         }
+    }
+
+    private func mcode(token: String, region: MCodeQuota.Region, known: String??, userAgent: String,
+                       _ transport: any QuotaHTTPTransport, now: @Sendable () -> Int64) async -> FetchResult {
+        var opGroupId: String?? = known
+        var learned: String??
+        if opGroupId == nil {
+            let info = await Self.ask(QuotaRequests.mcodeUserInfo(token: token, region: region, unixMs: now()),
+                                      transport, now: now)
+            guard info.outcome == .success, let infoBody = info.body, let userId = MCodeQuota.userId(infoBody) else {
+                return FetchResult(route: route, credential: credential,
+                                   outcome: info.outcome == .denied ? .denied : .failure,
+                                   site: region.openPlatformHost, statusCode: info.status)
+            }
+            let extra = await Self.ask(QuotaRequests.mcodeUserExtraInfo(token: token, region: region, userId: userId, unixMs: now()),
+                                       transport, now: now)
+            guard extra.outcome == .success, let extraBody = extra.body,
+                  let ctx = MCodeQuota.billingContext(extraBody) else {
+                return FetchResult(route: route, credential: credential,
+                                   outcome: extra.outcome == .denied ? .denied : .failure,
+                                   site: region.openPlatformHost, statusCode: extra.status)
+            }
+            if ctx.hasTokenPlan == false {
+                return FetchResult(route: route, credential: credential, outcome: .success,
+                                   site: region.openPlatformHost, windows: [],
+                                   observedMs: extra.dateMs ?? extra.arrivedMs, statusCode: extra.status,
+                                   mcodeGroup: .some(ctx.opGroupId))
+            }
+            guard let group = ctx.opGroupId, !group.isEmpty else {
+                return FetchResult(route: route, credential: credential, outcome: .failure,
+                                   site: region.openPlatformHost, statusCode: extra.status)
+            }
+            opGroupId = .some(group)
+            learned = opGroupId
+        }
+        let answer = await Self.ask(QuotaRequests.mcodeRemains(token: token, region: region,
+                                                               opGroupId: opGroupId ?? nil, userAgent: userAgent),
+                                    transport, now: now)
+        var result = FetchResult(route: route, credential: credential, outcome: answer.outcome,
+                                 site: region.openPlatformHost, statusCode: answer.status, mcodeGroup: learned)
+        if answer.outcome == .success, let body = answer.body, let windows = MCodeQuota.windows(body) {
+            result.windows = windows
+            result.observedMs = answer.dateMs ?? answer.arrivedMs
+        } else if answer.outcome == .success {
+            result.outcome = .failure
+        }
+        return result
     }
 
     private func browser(_ reader: any BrowserSessionReading, sites: [String], refused: QuotaFingerprint?, userAgent: String,

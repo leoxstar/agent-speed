@@ -115,6 +115,7 @@ internal sealed partial class MonitorCore : IDisposable
         InitializeDevin(locations);
         InitializeQoder(locations);
         InitializeOpenBitFun(locations);
+        InitializeMCode(locations);
         InitializeOpenClaw(locations);
         InitializeHermes(locations, zone);
         _ompAutomatic = locations.OmpAutomatic;
@@ -185,11 +186,12 @@ internal sealed partial class MonitorCore : IDisposable
         .Concat(_hermesWatchRoots)
         .Concat(_devinWatchRoots)
         .Concat(_qoderWatchRoots)
-        .Concat(_openBitFunWatchRoots);
+        .Concat(_openBitFunWatchRoots)
+        .Concat(_mcodeWatchRoots);
 
     public bool AnyEnabledRootAvailable => _roots.Any(r => r.Enabled && r.Available) || _openCodeWatchRoots.Any(r => r.Available)
         || _zcode?.Available == true || _openClaw?.Available == true || _hermes?.Available == true || _devin?.Available == true
-        || _qoder?.Available == true || _openBitFun?.Available == true;
+        || _qoder?.Available == true || _openBitFun?.Available == true || _mcode?.Available == true;
 
     public int TrackedFileCount => _files.Count;
 
@@ -207,6 +209,7 @@ internal sealed partial class MonitorCore : IDisposable
         RefreshDevinWatchRoots();
         RefreshQoderWatchRoots();
         RefreshOpenBitFunWatchRoots();
+        RefreshMCodeWatchRoots();
         foreach (var root in _roots)
         {
             root.Available = SafeDirectoryExists(root.DetectionPath);
@@ -389,6 +392,7 @@ internal sealed partial class MonitorCore : IDisposable
         SeedDevin(todayStartMs, ref discovered, ref filesRead, ref bytesRead);
         SeedQoder(todayStartMs, ref discovered, ref filesRead, ref bytesRead);
         SeedOpenBitFun(nowMs, todayStartMs, ref discovered, ref filesRead, ref bytesRead);
+        SeedMCode(todayStartMs, ref discovered, ref filesRead, ref bytesRead);
         RefreshAgentContext();
         return new SeedReport(stopwatch.ElapsedMilliseconds, discovered, filesRead, bytesRead, _responsesSeen);
     }
@@ -410,6 +414,7 @@ internal sealed partial class MonitorCore : IDisposable
         var hermesChanged = false;
         var devinChanged = false;
         var qoderChanged = false;
+        var mcodeChanged = false;
         List<string>? openBitFunPaths = null;
         foreach (var incoming in paths)
         {
@@ -463,6 +468,12 @@ internal sealed partial class MonitorCore : IDisposable
             if (_openBitFun?.IsWatchedPath(path) == true)
             {
                 (openBitFunPaths ??= []).Add(path);
+                continue;
+            }
+
+            if (_mcode?.IsWatchedPath(path) == true)
+            {
+                mcodeChanged = true;
                 continue;
             }
 
@@ -530,6 +541,11 @@ internal sealed partial class MonitorCore : IDisposable
             changed |= RefreshOpenBitFun(openBitFunPaths, nowMs, todayStartMs);
         }
 
+        if (mcodeChanged)
+        {
+            changed |= RefreshMCode();
+        }
+
         return changed;
     }
 
@@ -558,6 +574,7 @@ internal sealed partial class MonitorCore : IDisposable
         changed |= RefreshDevin();
         changed |= RefreshQoder();
         changed |= RefreshOpenBitFun(null, nowMs);
+        changed |= RefreshMCode();
         _connections.CloseIdle();
         List<TrackedFile>? due = null;
         foreach (var tracked in _files.Values)
@@ -645,6 +662,17 @@ internal sealed partial class MonitorCore : IDisposable
         else
         {
             changed |= RediscoverOpenBitFun(nowMs, todayStartMs);
+        }
+
+        if (_mcode is not null && !_mcodeSeeded)
+        {
+            var (discovered, filesRead, bytesRead) = (0, 0, 0L);
+            SeedMCode(todayStartMs, ref discovered, ref filesRead, ref bytesRead);
+            changed = true;
+        }
+        else
+        {
+            changed |= RediscoverMCode(todayStartMs);
         }
 
         AddNewPiRoots();
@@ -762,6 +790,11 @@ internal sealed partial class MonitorCore : IDisposable
             return _openBitFun?.ActiveSessionCount(todayStartMs) ?? 0;
         }
 
+        if (kind == SourceKind.MCode)
+        {
+            return _mcode?.ActiveSessionCount(todayStartMs) ?? 0;
+        }
+
         var mainOnly = WorkBuddyPaths.WritesWorkBuddyFormat(kind)
             || kind is SourceKind.Kimi or SourceKind.GrokBuild or SourceKind.Pi or SourceKind.Droid or SourceKind.QoderCli;
         var count = 0;
@@ -832,20 +865,25 @@ internal sealed partial class MonitorCore : IDisposable
             warnings.Add(new MonitorWarning.UnsupportedFormat(SourceKind.Qoder));
         }
 
+        if (_mcode?.Unsupported == true)
+        {
+            warnings.Add(new MonitorWarning.UnsupportedFormat(SourceKind.MCode));
+        }
+
         return warnings;
     }
 
     public long MalformedLineCount =>
         _removedMalformedLines + _files.Values.Sum(f => f.Parser.MalformedLines) + (_openCode?.MalformedRows ?? 0)
         + (_openClaw?.MalformedLines ?? 0) + (_hermes?.MalformedLines ?? 0) + (_devin?.MalformedRows ?? 0) + (_qoder?.MalformedRows ?? 0)
-        + (_openBitFun?.MalformedRows ?? 0);
+        + (_openBitFun?.MalformedRows ?? 0) + (_mcode?.MalformedRows ?? 0);
 
     public long OversizedLineCount => _removedOversizedLines + _files.Values.Sum(f => f.Tailer.OversizedLines) + (_hermes?.OversizedLines ?? 0);
 
     public int UnreadableFileCount =>
         _files.Values.Count(f => f.Unreadable) + (_openCode?.UnreadableCount ?? 0) + (_zcode?.UnreadableCount ?? 0)
         + (_openClaw?.UnreadableCount ?? 0) + (_hermes?.UnreadableCount ?? 0) + (_devin?.UnreadableCount ?? 0)
-        + (_qoder?.UnreadableCount ?? 0) + (_openBitFun?.UnreadableCount ?? 0);
+        + (_qoder?.UnreadableCount ?? 0) + (_openBitFun?.UnreadableCount ?? 0) + (_mcode?.UnreadableCount ?? 0);
 
     public bool PartialHistory => _partialHistory;
 
@@ -1008,6 +1046,11 @@ internal sealed partial class MonitorCore : IDisposable
         {
             (path, available) = OpenBitFunLocation();
             rootEnabled = _openBitFun is not null;
+        }
+        else if (kind == SourceKind.MCode)
+        {
+            (path, available) = MCodeLocation();
+            rootEnabled = _mcode is not null;
         }
         else if (kind == SourceKind.OpenCode)
         {

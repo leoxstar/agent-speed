@@ -317,6 +317,14 @@ internal sealed class AgentProcessRules
             return SourceKind.OpenBitFun;
         }
 
+        // MiniMax Code CLI wrapper, JS process.title, and Node scripts for @minimax-ai/code / @minimax-ai/code-acp.
+        if (name is "mcode" or "minimax-code"
+            || script.Contains("/@minimax-ai/code/", StringComparison.Ordinal)
+            || script.Contains("/@minimax-ai/code-acp/", StringComparison.Ordinal))
+        {
+            return SourceKind.MCode;
+        }
+
         // WorkBuddy's embedded CLI, never its app, helper or daemon processes (the same executable without the CLI entry).
         if (WorkBuddyEdition(name, bundle ?? (() => null)) is { } edition && arguments() is { Count: > 1 } args
             && args.Skip(1).Any(a => _platform.Normalize(a).Contains(WorkBuddyCli, StringComparison.Ordinal)))

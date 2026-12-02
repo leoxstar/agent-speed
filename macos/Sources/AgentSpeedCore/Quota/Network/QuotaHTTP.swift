@@ -62,9 +62,16 @@ public enum QuotaHosts {
     public static let qoder = "qoder.com"
     public static let qoderCn = "qoder.com.cn"
     public static let workbuddy = "www.workbuddy.cn"
+    public static let mcodeAgentCn = "agent.minimaxi.com"
+    public static let mcodeAgentEn = "agent.minimax.io"
+    public static let mcodeOpenCn = "www.minimaxi.com"
+    public static let mcodeOpenEn = "platform.minimax.io"
     public static let loopback = "127.0.0.1"
 
-    public static let remote: Set<String> = [grok, kimi, gemini, factory, zai, bigmodel, qoder, qoderCn, workbuddy]
+    public static let remote: Set<String> = [
+        grok, kimi, gemini, factory, zai, bigmodel, qoder, qoderCn, workbuddy,
+        mcodeAgentCn, mcodeAgentEn, mcodeOpenCn, mcodeOpenEn,
+    ]
 
     static func isLoopback(_ url: URL) -> Bool {
         url.host(percentEncoded: false) == loopback

@@ -107,6 +107,7 @@ public static class CharacterVendors
         SourceKind.GrokBuild => "xai",
         SourceKind.ZCode => "zhipu",
         SourceKind.WorkBuddy or SourceKind.WorkBuddyAi or SourceKind.CodeBuddyCode => "tencent",
+        SourceKind.MCode => "minimax",
         _ => null,
     };
 }

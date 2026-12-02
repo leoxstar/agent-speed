@@ -78,6 +78,7 @@ public static class DisplayText
         SourceKind.QoderCli => "source.qoderCli",
         SourceKind.CodeBuddyCode => "source.codebuddyCode",
         SourceKind.OpenBitFun => "source.openbitfun",
+        SourceKind.MCode => "source.mcode",
         _ => throw new ArgumentOutOfRangeException(nameof(source), source, null),
     };
 

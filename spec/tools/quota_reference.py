@@ -1112,6 +1112,19 @@ def vendor_cases(now_ms):
         {"CycleTotalCapacity": "1000.00", "CycleRemainCapacity": "250.5", "CapacityUnit": "credits"},
         {"CycleTotalCapacity": "500", "CycleRemainCapacity": "500", "CapacityUnit": "credits"},
         {"CycleTotalCapacity": "9", "CycleRemainCapacity": "1", "CapacityUnit": "minutes"}]}}
+    mcode_user = {"statusInfo": {"code": 0}, "data": {"userInfo": {"realUserID": "uid-42"}}}
+    mcode_extra = {"statusInfo": {"code": 0}, "data": {"workspaces": [
+        {"workspace_id": 1, "workspace_type": 1, "op_group_id": "team-9", "has_token_plan": True},
+        {"workspace_id": 2, "workspace_type": 0, "op_group_id": "grp-77", "has_token_plan": True}]}}
+    mcode_remains = {"base_resp": {"status_code": 0}, "model_remains": [
+        {"model_name": "MiniMax-M3.1-Flash",
+         "current_interval_status": 1, "current_interval_remaining_percent": 65,
+         "end_time": now_ms + 3 * 3600000,
+         "current_weekly_status": 1, "current_weekly_total_count": 2000, "current_weekly_usage_count": 1500,
+         "weekly_end_time": now_ms + 4 * 86400000}]}
+    mcode_unlimited = {"base_resp": {"status_code": 0}, "model_remains": [
+        {"current_interval_status": 3, "current_interval_remaining_percent": 100, "end_time": now_ms + 3600000,
+         "current_weekly_status": 1, "current_weekly_remaining_percent": 40, "weekly_end_time": now_ms + 86400000}]}
     mac_blob = v.chrome_cbc_encrypt(b"qoder-session-1", "mac-safe-storage-password", 1003)
     mac_blob24 = v.chrome_cbc_encrypt(b"qoder-session-2", "mac-safe-storage-password", 1003, host=".qoder.com")
     linux10 = v.chrome_cbc_encrypt(b"wb-session", "peanuts", 1)
@@ -1146,6 +1159,17 @@ def vendor_cases(now_ms):
         "qoder": {"body": qoder, "expected": v.qoder_windows(qoder)},
         "qoderPercent": {"body": qoder_pct, "expected": v.qoder_windows(qoder_pct)},
         "workbuddy": {"body": workbuddy, "expected": v.workbuddy_windows(workbuddy)},
+        "mcodeUser": {"body": mcode_user, "expected": v.mcode_user_id(mcode_user)},
+        "mcodeExtra": {"body": mcode_extra, "expected": v.mcode_billing_context(mcode_extra)},
+        "mcodeSign": {"pathAndQuery": "/v1/api/user/info?client=mcode", "body": "", "unixMs": now_ms,
+                      "expected": v.mcode_sign("/v1/api/user/info?client=mcode", "", now_ms)},
+        "mcodeSignPost": {"pathAndQuery": "/matrix/api/v1/user/get_user_extra_info?client=mcode", "body": "{}",
+                          "unixMs": now_ms,
+                          "expected": v.mcode_sign("/matrix/api/v1/user/get_user_extra_info?client=mcode", "{}", now_ms)},
+        "mcodeRemains": {"body": mcode_remains, "expected": v.mcode_windows(mcode_remains)},
+        "mcodeUnlimited": {"body": mcode_unlimited, "expected": v.mcode_windows(mcode_unlimited)},
+        "mcodeFailure": {"body": {"base_resp": {"status_code": 1004}}, "expected": v.mcode_windows(
+            {"base_resp": {"status_code": 1004}})},
         "userAgent": v.chrome_user_agent("Macintosh; Intel Mac OS X 10_15_7", 142),
         "cookies": {
             "macV10": {"password": "mac-safe-storage-password", "iterations": 1003, "metaVersion": 23,

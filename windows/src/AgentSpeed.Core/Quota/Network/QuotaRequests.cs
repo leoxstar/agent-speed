@@ -87,6 +87,55 @@ public static class QuotaRequests
             new Uri($"{scheme}://{QuotaHosts.Loopback}:{port}/exa.language_server_pb.LanguageServerService/{name}"), headers, body);
     }
 
+    public static QuotaHttpRequest MCodeUserInfo(string token, Vendors.MCodeRegion region, long unixMs)
+    {
+        var pathAndQuery = Vendors.MCodeQuota.MatrixPathAndQuery("/v1/api/user/info", region, unixMs);
+        var sig = Vendors.MCodeQuota.Sign(pathAndQuery, string.Empty, unixMs);
+        return Get($"https://{region.AgentHost()}{pathAndQuery}",
+        [
+            new("Accept", Json),
+            new("Content-Type", Json),
+            new("User-Agent", "MiniMaxCode"),
+            new("Authorization", "Bearer " + token),
+            new("yy", sig.Yy),
+            new("x-timestamp", sig.Timestamp),
+            new("x-signature", sig.Sig),
+        ]);
+    }
+
+    public static QuotaHttpRequest MCodeUserExtraInfo(string token, Vendors.MCodeRegion region, string userId, long unixMs)
+    {
+        var pathAndQuery = Vendors.MCodeQuota.MatrixPathAndQuery("/matrix/api/v1/user/get_user_extra_info", region, unixMs, userId);
+        const string body = "{}";
+        var sig = Vendors.MCodeQuota.Sign(pathAndQuery, body, unixMs);
+        return Post($"https://{region.AgentHost()}{pathAndQuery}",
+        [
+            new("Accept", Json),
+            new("Content-Type", Json),
+            new("User-Agent", "MiniMaxCode"),
+            new("Authorization", "Bearer " + token),
+            new("yy", sig.Yy),
+            new("x-timestamp", sig.Timestamp),
+            new("x-signature", sig.Sig),
+        ], "{}"u8.ToArray());
+    }
+
+    public static QuotaHttpRequest MCodeRemains(string token, Vendors.MCodeRegion region, string? opGroupId, string userAgent)
+    {
+        var headers = new List<KeyValuePair<string, string>>
+        {
+            new("Accept", Json),
+            new("Authorization", "Bearer " + token),
+        };
+        if (!string.IsNullOrEmpty(opGroupId))
+        {
+            headers.Add(new("X-Group-Id", opGroupId));
+        }
+
+        headers.Add(new("User-Agent", userAgent));
+        return Get($"https://{region.OpenPlatformHost()}/v1/api/openplatform/coding_plan/remains?business=Agent&device_platform=mcode", [.. headers]);
+    }
+
     private static byte[] ProjectBody(string project)
     {
         var buffer = new System.Buffers.ArrayBufferWriter<byte>();

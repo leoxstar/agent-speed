@@ -94,4 +94,48 @@ public enum QuotaRequests {
         headers.append(QuotaHeader("User-Agent", userAgent))
         return QuotaHTTPRequest(.post, url, headers: headers, body: call.body)
     }
+
+    static func mcodeUserInfo(token: String, region: MCodeQuota.Region, unixMs: Int64) -> QuotaHTTPRequest {
+        let pathAndQuery = MCodeQuota.matrixPathAndQuery(path: "/v1/api/user/info", region: region, unixMs: unixMs)
+        let sig = MCodeQuota.sign(pathAndQuery: pathAndQuery, body: "", unixMs: unixMs)
+        return QuotaHTTPRequest(.get, URL(string: "https://\(region.agentHost)\(pathAndQuery)")!, headers: [
+            QuotaHeader("Accept", json),
+            QuotaHeader("Content-Type", json),
+            QuotaHeader("User-Agent", "MiniMaxCode"),
+            QuotaHeader("Authorization", "Bearer \(token)"),
+            QuotaHeader("yy", sig.yy),
+            QuotaHeader("x-timestamp", sig.timestamp),
+            QuotaHeader("x-signature", sig.signature),
+        ])
+    }
+
+    static func mcodeUserExtraInfo(token: String, region: MCodeQuota.Region, userId: String, unixMs: Int64) -> QuotaHTTPRequest {
+        let pathAndQuery = MCodeQuota.matrixPathAndQuery(path: "/matrix/api/v1/user/get_user_extra_info",
+                                                         region: region, unixMs: unixMs, userId: userId)
+        let body = "{}"
+        let sig = MCodeQuota.sign(pathAndQuery: pathAndQuery, body: body, unixMs: unixMs)
+        return QuotaHTTPRequest(.post, URL(string: "https://\(region.agentHost)\(pathAndQuery)")!, headers: [
+            QuotaHeader("Accept", json),
+            QuotaHeader("Content-Type", json),
+            QuotaHeader("User-Agent", "MiniMaxCode"),
+            QuotaHeader("Authorization", "Bearer \(token)"),
+            QuotaHeader("yy", sig.yy),
+            QuotaHeader("x-timestamp", sig.timestamp),
+            QuotaHeader("x-signature", sig.signature),
+        ], body: Data(body.utf8))
+    }
+
+    static func mcodeRemains(token: String, region: MCodeQuota.Region, opGroupId: String?, userAgent: String) -> QuotaHTTPRequest {
+        var headers = [
+            QuotaHeader("Accept", json),
+            QuotaHeader("Authorization", "Bearer \(token)"),
+        ]
+        if let opGroupId, !opGroupId.isEmpty {
+            headers.append(QuotaHeader("X-Group-Id", opGroupId))
+        }
+        headers.append(QuotaHeader("User-Agent", userAgent))
+        return QuotaHTTPRequest(.get,
+                                URL(string: "https://\(region.openPlatformHost)/v1/api/openplatform/coding_plan/remains?business=Agent&device_platform=mcode")!,
+                                headers: headers)
+    }
 }

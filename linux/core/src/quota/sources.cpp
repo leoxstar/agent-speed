@@ -6,7 +6,7 @@ namespace agentspeed::quota {
 
 namespace {
 
-constexpr std::array<SourceRoute, 13> kRoutes = {{
+constexpr std::array<SourceRoute, 14> kRoutes = {{
     {SourceKind::Codex, "quotaCodex", true, Route::CodexRollouts},
     {SourceKind::ClaudeCode, "quotaClaudeCli", false, Route::StatusLine},
     {SourceKind::ClaudeDesktop, "quotaClaudeDesktop", true, Route::DesktopCache},
@@ -20,6 +20,7 @@ constexpr std::array<SourceRoute, 13> kRoutes = {{
     {SourceKind::Devin, "quotaDevin", true, Route::LocalFile},
     {SourceKind::Qoder, "quotaQoder", false, Route::BrowserSession},
     {SourceKind::QoderCli, "quotaQoder", false, Route::BrowserSession},
+    {SourceKind::MCode, "quotaMcode", true, Route::AgentSignIn},
 }};
 
 }  // namespace

@@ -594,6 +594,12 @@
     "en": "Choose OpenBitFun's openbitfun user folder, its data/token_usage folder, or the .openbitfun folder",
     "ja": "OpenBitFun の openbitfun ユーザーフォルダ、その data/token_usage フォルダ、または .openbitfun フォルダを選択"
   },
+  "mac.settings.sources.chooseMcode": {
+    "zh-Hant": "選擇 MiniMax Code 的 .minimax 資料夾、v2/sqlite 資料夾或 runtime-state.sqlite",
+    "zh-Hans": "选择 MiniMax Code 的 .minimax 文件夹、v2/sqlite 文件夹或 runtime-state.sqlite",
+    "en": "Choose MiniMax Code's .minimax folder, its v2/sqlite folder, or runtime-state.sqlite",
+    "ja": "MiniMax Code の .minimax フォルダ、v2/sqlite フォルダ、または runtime-state.sqlite を選択"
+  },
   "mac.update.relaunching": {
     "zh-Hant": "正在重新啟動…",
     "zh-Hans": "正在重新启动…",

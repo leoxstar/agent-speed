@@ -7,6 +7,7 @@
 
 #include "agentspeed/quota/routes/environment.hpp"
 #include "agentspeed/quota/routes/fingerprint.hpp"
+#include "agentspeed/quota/routes/requests.hpp"
 
 // QUOTAS 9.2, 9.5-9.7: the agents' own sign-ins. Each file is read right before a request, only its named members are
 // decoded (a refresh token is never read), and nothing of it is kept, written or logged.
@@ -28,6 +29,8 @@ std::optional<Token> grokToken(std::string_view text);
 std::optional<Token> kimiToken(std::string_view text);
 // Gemini: `access_token` with `expiry_date` in milliseconds.
 std::optional<Token> geminiToken(std::string_view text);
+// MiniMax Code: first record of `records` with `accessToken` and `expiresAtMs`.
+std::optional<Token> mcodeToken(std::string_view text);
 
 // Where they are. Kimi's is the first that exists of `$KIMI_CODE_HOME/credentials/kimi-code.json`,
 // `~/.kimi-code/credentials/kimi-code.json` and the legacy `~/.kimi/credentials/kimi-code.json`.
@@ -35,6 +38,7 @@ std::string grokCredentialFile(const VendorEnvironment& env);
 std::optional<std::string> kimiCredentialFile(const VendorEnvironment& env);
 std::string geminiCredentialFile(const VendorEnvironment& env);
 std::string droidEnvFile(const VendorEnvironment& env);
+std::optional<std::pair<std::string, requests::MCodeRegion>> mcodeCredentialFile(const VendorEnvironment& env);
 
 constexpr std::size_t kCredentialFileBytes = 1 << 20;
 

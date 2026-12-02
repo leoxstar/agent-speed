@@ -209,6 +209,11 @@ enum TranscriptLocations {
         DevinPaths.automaticRoots(environment: ProcessInfo.processInfo.environment, home: home.path)
     }
 
+    /// MiniMax Code's automatic root (METRICS 2, 4.22): `v2/sqlite/runtime-state.sqlite`.
+    static var defaultMCodeRoots: [MCodeRoot] {
+        MCodePaths.automaticRoots(environment: ProcessInfo.processInfo.environment, home: home.path)
+    }
+
     /// Qoder IDE's automatic roots (METRICS 2, 4.18): the database of each edition.
     static var defaultQoderRoots: [QoderRoot] { QoderPaths.automaticRoots(home: home.path) }
 

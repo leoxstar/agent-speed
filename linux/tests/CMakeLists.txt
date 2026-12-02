@@ -38,6 +38,7 @@ add_executable(agentspeed_tests
     lan_frame_test.cpp
     lan_protocol_test.cpp
     lan_settings_test.cpp
+    mcode_fixture_test.cpp
     money_test.cpp
     model_attribution_test.cpp
     monitor_test.cpp

@@ -11,7 +11,7 @@ namespace agentspeed {
 namespace {
 
 bool isDatabaseList(RootFamily list) {
-    return list == RootFamily::OpenCode || list == RootFamily::ZCode || list == RootFamily::OpenClaw;
+    return list == RootFamily::OpenCode || list == RootFamily::ZCode || list == RootFamily::OpenClaw || list == RootFamily::MCode;
 }
 
 bool locationExists(RootFamily list, const std::string& path) {
@@ -24,6 +24,7 @@ bool locationExists(RootFamily list, const std::string& path) {
         const auto r = openbitfun::resolveLocation(path);
         return r.ledger || r.home;
     }
+    if (list == RootFamily::MCode) return mcode::databaseOf(path).has_value();
     return fsx::isDirectory(path) || (isDatabaseList(list) && fsx::isRegularFile(path));
 }
 
@@ -45,6 +46,7 @@ std::string defaultOf(RootFamily list, const Environment& environment, const std
         case RootFamily::Qoder: return SourceLocations::defaultRoot(SourceKind::Qoder, environment, home);
         case RootFamily::QoderCli: return SourceLocations::defaultRoot(SourceKind::QoderCli, environment, home);
         case RootFamily::CodeBuddyCode: return SourceLocations::defaultRoot(SourceKind::CodeBuddyCode, environment, home);
+        case RootFamily::MCode: return SourceLocations::defaultRoot(SourceKind::MCode, environment, home);
         default: return {};
     }
 }

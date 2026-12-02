@@ -53,6 +53,9 @@ public enum SourceKind
 
     /// <summary>OpenBitFun (desktop app and CLI): its usage ledger and session folders, one agent per session, METRICS 4.21.</summary>
     OpenBitFun,
+
+    /// <summary>MiniMax Code (<c>mcode</c> and <c>@minimax-ai/code-acp</c>): its <c>runtime-state.sqlite</c> database, METRICS 4.22.</summary>
+    MCode,
 }
 
 public enum AgentPhase
@@ -376,7 +379,8 @@ public sealed record MonitorConfiguration(
     string? QoderRoot = null,
     string? QoderCliRoot = null,
     string? CodeBuddyCodeRoot = null,
-    string? OpenBitFunRoot = null)
+    string? OpenBitFunRoot = null,
+    string? MCodeRoot = null)
 {
     public static MonitorConfiguration Default { get; } =
         new(new HashSet<SourceKind>(Enum.GetValues<SourceKind>()));
@@ -411,6 +415,7 @@ public sealed record MonitorConfiguration(
         LocationFolder.QoderCli => QoderCliRoot,
         LocationFolder.CodeBuddyCode => CodeBuddyCodeRoot,
         LocationFolder.OpenBitFun => OpenBitFunRoot,
+        LocationFolder.MCode => MCodeRoot,
         _ => null,
     };
 

@@ -212,6 +212,7 @@ public class HistoryCsvTests
     [InlineData(SourceKind.QoderCli, "qoder-cli")]
     [InlineData(SourceKind.CodeBuddyCode, "codebuddy-code")]
     [InlineData(SourceKind.OpenBitFun, "openbitfun")]
+    [InlineData(SourceKind.MCode, "mcode")]
     [InlineData((SourceKind)99, "unknown")]
     public void SourceIdsAreStable(SourceKind? source, string id)
     {

@@ -60,6 +60,24 @@ std::optional<std::vector<Window>> zaiWindows(const json::Value& body, std::int6
 std::vector<Window> qoderWindows(const json::Value& body);
 std::optional<std::vector<Window>> workBuddyWindows(const json::Value& body);
 
+// 9.11 MiniMax Code (`mcode`): signed Matrix lookup (`user/info`, `get_user_extra_info`) and Coding Plan remains.
+struct MCodeBillingContext {
+    std::optional<bool> hasTokenPlan;
+    std::optional<std::string> opGroupId;
+    bool operator==(const MCodeBillingContext&) const = default;
+};
+struct MCodeSignature {
+    std::string timestamp, sig, yy;
+    bool operator==(const MCodeSignature&) const = default;
+};
+MCodeSignature mcodeSign(std::string_view pathAndQuery, std::string_view body, std::int64_t unixMs);
+std::string mcodeMatrixPathAndQuery(std::string_view path, bool cn, std::int64_t unixMs,
+                                    const std::optional<std::string>& userId = std::nullopt,
+                                    std::optional<int> tzOffsetSeconds = std::nullopt);
+std::optional<std::string> mcodeUserId(const json::Value& body);
+std::optional<MCodeBillingContext> mcodeBilling(const json::Value& body);
+std::optional<std::vector<Window>> mcodeWindows(const json::Value& body);
+
 // 9.9 The user agent of the browser the cookies came from (WorkBuddy).
 std::string chromeUserAgent(std::string_view platformToken, int major);
 std::string firefoxUserAgent(std::string_view platformToken, std::string_view version);

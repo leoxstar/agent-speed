@@ -15,6 +15,7 @@ public static class AutomaticLocations
         LocationFolder.Devin => [LiveMonitor.DefaultDevinRoot],
         LocationFolder.Qoder => LiveMonitor.DefaultQoderRoots,
         LocationFolder.OpenBitFun => LiveMonitor.DefaultOpenBitFunRoots,
+        LocationFolder.MCode => [LiveMonitor.DefaultMCodeRoot],
         _ => LocationRoots.Automatic(folder),
     };
 
@@ -89,6 +90,11 @@ public static class AutomaticLocations
                     && OpenBitFun.OpenBitFunRoot.Home(path).HomeNow is not null);
         }
 
+        if (folder == LocationFolder.MCode)
+        {
+            return MCode.MCodePaths.DatabaseOf(path) is not null;
+        }
+
         try
         {
             return Directory.Exists(path) || (AcceptsFile(folder) && File.Exists(path));
@@ -102,7 +108,7 @@ public static class AutomaticLocations
     /// <summary>The folder or file exists at all (Show in File Explorer works for it); a Devin or Qoder IDE folder holds the database.</summary>
     public static bool Exists(LocationFolder folder, string path)
     {
-        if (folder is LocationFolder.Devin or LocationFolder.Qoder)
+        if (folder is LocationFolder.Devin or LocationFolder.Qoder or LocationFolder.MCode)
         {
             return IsReadable(folder, path);
         }
@@ -119,5 +125,5 @@ public static class AutomaticLocations
 
     /// <summary>A user location of these sources may name a database file instead of its folder (METRICS 2 table).</summary>
     public static bool AcceptsFile(LocationFolder folder) =>
-        folder is LocationFolder.OpenCode or LocationFolder.ZCode or LocationFolder.OpenClaw;
+        folder is LocationFolder.OpenCode or LocationFolder.ZCode or LocationFolder.OpenClaw or LocationFolder.MCode;
 }

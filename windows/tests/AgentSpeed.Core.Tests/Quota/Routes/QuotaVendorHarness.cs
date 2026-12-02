@@ -71,6 +71,7 @@ internal sealed class QuotaVendorHarness : IDisposable
         WriteKimi("kimi-tok", (Start / 1000) + 7200);
         WriteGemini("gem-tok", Start + 7_200_000);
         WriteGrok("grok-key", "2026-11-11T00:00:00Z");
+        WriteMCode("mcode-tok", Start + 7_200_000);
         Write(".factory/.env", "OTHER=1\nFACTORY_API_KEY=\"fk-1\"\n");
         Service = new QuotaVendorService(new QuotaVendorEnvironment
         {
@@ -132,6 +133,10 @@ internal sealed class QuotaVendorHarness : IDisposable
 
     public void WriteGrok(string key, string expires) =>
         Write(".grok/auth.json", $"{{\"https://auth.x.ai\":{{\"key\":\"{key}\",\"expires_at\":\"{expires}\"}}}}");
+
+    public void WriteMCode(string token, long expiresAtMs, string region = "cn") =>
+        Write($".minimax/auth/prod/{region}/mcode-public/auth.json",
+            $"{{\"version\":1,\"records\":{{\"default\":{{\"accessToken\":\"{token}\",\"refreshToken\":\"never-read\",\"expiresAtMs\":{expiresAtMs}}}}}}}");
 
     public static IReadOnlySet<QuotaRoute> On(params QuotaRoute[] routes) => routes.ToHashSet();
 

@@ -102,6 +102,43 @@ enum QuotaCredentials {
         return DroidLimits.key(fromEnvFile: String(decoding: data, as: UTF8.self))
     }
 
+    /// MiniMax Code (`mcode`) OAuth sign-in from `<dataDir>/auth/prod/<region>/mcode-public/auth.json` (QUOTAS 9.11).
+    /// `refreshToken` is never read or refreshed.
+    static func mcode(home: URL, environment: [String: String]) -> (token: QuotaToken, region: MCodeQuota.Region)? {
+        let dataDir = URL(fileURLWithPath: MCodePaths.automaticDataDir(environment: environment, home: home.path))
+        var best: (token: QuotaToken, region: MCodeQuota.Region)?
+        for region in MCodeQuota.Region.allCases {
+            let url = dataDir.appendingPathComponent("auth/prod/\(region.rawValue)/mcode-public/auth.json")
+            guard let data = file(url), let parsed = parseMCodeAuth(data) else { continue }
+            if let existing = best {
+                if (parsed.expiresAtMs ?? .min) > (existing.token.expiresAtMs ?? .min) {
+                    best = (parsed, region)
+                }
+            } else {
+                best = (parsed, region)
+            }
+        }
+        return best
+    }
+
+    private static func parseMCodeAuth(_ data: Data) -> QuotaToken? {
+        guard let root = try? JSONParser.parse(data), let records = root["records"]?.object else { return nil }
+        var best: QuotaToken?
+        for (_, value) in records {
+            guard let obj = value.object,
+                  let access = obj["accessToken"]?.string?.trimmingCharacters(in: .whitespacesAndNewlines),
+                  !access.isEmpty else { continue }
+            let expires = VendorValue.number(obj["expiresAtMs"]).map(VendorValue.truncated)
+            let candidate = QuotaToken(value: access, expiresAtMs: expires)
+            if let existing = best {
+                if (candidate.expiresAtMs ?? .min) > (existing.expiresAtMs ?? .min) { best = candidate }
+            } else {
+                best = candidate
+            }
+        }
+        return best
+    }
+
     /// A top-level string member and a numeric expiry, everything else skipped.
     private static func token(_ data: Data, value names: [StaticString], expiry: StaticString,
                               toMs: (Double) -> Int64) -> QuotaToken? {

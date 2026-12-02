@@ -309,4 +309,55 @@ struct QuotaServiceTests {
         #expect(readings.routes[.devin]?.signedIn == true)
         #expect(readings.routes[.devin]?.status == .ok(1_794_338_400_000))
     }
+
+    @Test func mcodeCachesOpGroupIdAndHandlesExpiry() async throws {
+        let home = try TempDirectory()
+        try home.write(".minimax/auth/prod/cn/mcode-public/auth.json",
+                       #"{"schemaVersion":1,"records":{"k":{"accessToken":"mc-tok","refreshToken":"never","expiresAtMs":1900000000000}}}"#)
+        let transport = PrefixQuotaTransport([
+            ("https://agent.minimaxi.com/v1/api/user/info",
+             QuotaHTTPResponse(status: 200, body: Data(#"{"statusInfo":{"code":0},"data":{"userInfo":{"realUserID":"u-9"}}}"#.utf8))),
+            ("https://agent.minimaxi.com/matrix/api/v1/user/get_user_extra_info",
+             QuotaHTTPResponse(status: 200, body: Data(#"{"statusInfo":{"code":0},"data":{"workspaces":[{"workspace_type":0,"op_group_id":"grp-42","has_token_plan":true}]}}"#.utf8))),
+            ("https://www.minimaxi.com/v1/api/openplatform/coding_plan/remains",
+             QuotaHTTPResponse(status: 200, body: Data(#"{"base_resp":{"status_code":0},"model_remains":[{"current_interval_status":1,"current_interval_remaining_percent":70,"end_time":1794356773000,"current_weekly_status":1,"current_weekly_total_count":1000,"current_weekly_usage_count":800,"weekly_end_time":1794943573000}]}"#.utf8))),
+        ])
+        let service = QuotaVendorService(environment: .test(home: home.url, transport: transport))
+        let first = await service.refresh(Self.round([.mcode], running: [.mcode]))
+        let reading = try #require(first.routes[.mcode])
+        #expect(reading.status == .ok(Self.now))
+        #expect(reading.signedIn)
+        #expect(reading.snapshot?.windows.map { $0.label() } == ["5h", "7d"])
+        #expect(reading.snapshot?.windows.map { Int($0.usedPercent.rounded()) } == [30, 20])
+        #expect(transport.requests.count == 3)
+        #expect(transport.requests.last?.header("X-Group-Id") == "grp-42")
+        // Five minutes later: op_group_id is cached, so only coding_plan/remains is called.
+        _ = await service.refresh(Self.round([.mcode], at: Self.now + 5 * Self.minute, running: [.mcode]))
+        #expect(transport.requests.count == 4)
+        // Expired token makes no request.
+        try home.write(".minimax/auth/prod/cn/mcode-public/auth.json",
+                       #"{"schemaVersion":1,"records":{"k":{"accessToken":"mc-old","expiresAtMs":1000}}}"#)
+        let expired = await service.refresh(Self.round([.mcode], at: Self.now + 10 * Self.minute, running: [.mcode]))
+        #expect(expired.routes[.mcode]?.status == .expired)
+        #expect(expired.routes[.mcode]?.signedIn == false)
+        #expect(transport.requests.count == 4)
+    }
+}
+
+private final class PrefixQuotaTransport: QuotaHTTPTransport, @unchecked Sendable {
+    private let lock = NSLock()
+    private let rules: [(String, QuotaHTTPResponse)]
+    private(set) var requests: [QuotaHTTPRequest] = []
+
+    init(_ rules: [(String, QuotaHTTPResponse)]) { self.rules = rules }
+
+    func send(_ request: QuotaHTTPRequest) async throws(QuotaHTTPError) -> QuotaHTTPResponse {
+        guard QuotaHosts.permits(request.url) else { throw .disallowedURL }
+        let url = request.url.absoluteString
+        return lock.withLock {
+            requests.append(request)
+            for (prefix, response) in rules where url.hasPrefix(prefix) { return response }
+            return QuotaHTTPResponse(status: 404)
+        }
+    }
 }

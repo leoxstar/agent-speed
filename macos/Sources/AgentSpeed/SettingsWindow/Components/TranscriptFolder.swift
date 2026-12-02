@@ -45,6 +45,7 @@ extension TranscriptFolder {
         case .qoderCli: LiveMonitor.defaultQoderCliRoots
         case .codebuddyCode: [LiveMonitor.defaultCodebuddyCodeRoot]
         case .openbitfun: LiveMonitor.defaultOpenbitfunRoots
+        case .mcode: [LiveMonitor.defaultMCodeRoot]
         }
     }
 
@@ -73,6 +74,7 @@ extension TranscriptFolder {
         case .qoderCli: "mac.settings.sources.chooseQoderCli"
         case .codebuddyCode: "mac.settings.sources.chooseCodebuddyCode"
         case .openbitfun: "mac.settings.sources.chooseOpenbitfun"
+        case .mcode: "mac.settings.sources.chooseMcode"
         }
     }
 
@@ -100,6 +102,7 @@ extension TranscriptFolder {
         case .qoderCli: "settings.sources.qoderCliHint"
         case .codebuddyCode: "settings.sources.codebuddyCodeHint"
         case .openbitfun: "settings.sources.openbitfunHint"
+        case .mcode: "settings.sources.mcodeHint"
         }
     }
 
@@ -146,7 +149,7 @@ extension TranscriptFolder {
             let found = defaultURLs.filter(isReadable)
             return found.isEmpty ? [defaultURL] : found
         case .codex, .claude, .dsh, .opencode, .gemini, .workbuddy, .workbuddyAi, .zcode, .kimi, .grokBuild, .hermes, .droid,
-             .devin, .qoder, .qoderCli, .codebuddyCode, .openbitfun:
+             .devin, .qoder, .qoderCli, .codebuddyCode, .openbitfun, .mcode:
             return defaultURLs
         }
     }
@@ -162,6 +165,7 @@ extension TranscriptFolder {
         if self == .devin { return LiveMonitor.devinLocationExists(url) }
         if self == .qoder { return LiveMonitor.qoderLocationExists(url) }
         if self == .openbitfun { return LiveMonitor.openbitfunLocationExists(url) }
+        if self == .mcode { return LiveMonitor.mcodeLocationExists(url) }
         return Self.exists(url) || (acceptsDatabaseFile && FolderChooser.isOpenClawDatabase(url))
     }
 

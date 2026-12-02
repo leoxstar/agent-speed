@@ -271,6 +271,21 @@ TEST(QuotaVendorService, GeminiLearnsItsProjectOncePerToken) {
     EXPECT_FALSE(readings.snapshot(SourceKind::Gemini).has_value());
 }
 
+TEST(QuotaVendorService, MCodeLearnsItsGroupIdOncePerToken) {
+    ServiceFixture f;
+    const auto& first = f.service->tick(ServiceFixture::only(VendorRoute::MCode));
+    ASSERT_TRUE(first.snapshot(SourceKind::MCode).has_value());
+    EXPECT_EQ(first.snapshot(SourceKind::MCode)->windows.size(), 2u);
+    EXPECT_EQ(f.sentTo("/v1/api/user/info").size(), 1u);
+    EXPECT_EQ(f.sentTo("get_user_extra_info").size(), 1u);
+    EXPECT_EQ(f.sentTo("coding_plan/remains").size(), 1u);
+
+    f.service->tick(ServiceFixture::only(VendorRoute::MCode, kNow + 5 * kMinute));
+    EXPECT_EQ(f.sentTo("/v1/api/user/info").size(), 1u);
+    EXPECT_EQ(f.sentTo("get_user_extra_info").size(), 1u);
+    EXPECT_EQ(f.sentTo("coding_plan/remains").size(), 2u);
+}
+
 TEST(QuotaVendorService, ZcodeReadsItsKeyOnlyWhenItsRequestIsDue) {
     ServiceFixture f;
     auto in = ServiceFixture::only(VendorRoute::Zcode);

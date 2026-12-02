@@ -382,6 +382,7 @@ void QuotaView::loadDemo(std::int64_t nowMs) {
         {QStringLiteral("quotaDevin"), {QStringLiteral("ok"), {}, at}},
         {QStringLiteral("quotaQoder"), {QStringLiteral("noBrowser"), {}, 0}},
         {QStringLiteral("quotaWorkBuddy"), {QStringLiteral("notRunning"), {}, 0}},
+        {QStringLiteral("quotaMcode"), {QStringLiteral("ok"), {}, at}},
     };
     zcodeKeySaved_ = qEnvironmentVariableIsSet("AGENT_SPEED_QUOTA_DEMO_KEY");
     inviteOn_ = cliState == QLatin1String("off");

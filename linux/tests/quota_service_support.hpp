@@ -77,6 +77,9 @@ struct Vendors {
         {"workbuddy.cn", R"({"code": 0, "data": {"Packages": [{"CycleTotalCapacity": "10", "CycleRemainCapacity": "5", "CapacityUnit": "credits"}]}})"},
         {"RetrieveUserQuotaSummary", R"({"groups": [{"displayName": "Gemini", "buckets": [{"bucketId": "5h", "remainingFraction": 0.9}]}]})"},
         {"GetUserStatus", R"({"userStatus": {"cascadeModelConfigData": {"clientModelConfigs": [{"label": "Pro", "quotaInfo": {"remainingFraction": 0.25}}]}}})"},
+        {"/v1/api/user/info", R"({"statusInfo": {"code": 0}, "data": {"userInfo": {"realUserID": "2048001"}}})"},
+        {"get_user_extra_info", R"({"statusInfo": {"code": 0}, "workspaces": [{"workspace_type": 0, "has_token_plan": true, "op_group_id": "9001234567"}]})"},
+        {"coding_plan/remains", R"({"base_resp": {"status_code": 0}, "model_remains": [{"current_interval_remaining_percent": 65, "end_time": 1794348000000, "current_weekly_remaining_percent": 40, "weekly_end_time": 1794952800000}]})"},
     };
     std::int64_t now = kNow;
 
@@ -112,6 +115,8 @@ struct ServiceFixture {
         home.write("grok/auth.json", R"({"https://api.x.ai/": {"key": "grok-key", "access_token": "grok-access", "expires_at": "2026-12-01T00:00:00Z"}, "b": {}})");
         home.write(".kimi-code/credentials/kimi-code.json", R"({"access_token": "kimi-token", "refresh_token": "never-read", "expires_at": 1796000000})");
         home.write(".gemini/oauth_creds.json", R"({"access_token": "gem-token", "refresh_token": "never-read", "expiry_date": 1796000000000})");
+        home.write(".minimax/auth/prod/cn/mcode-public/auth.json",
+                   R"({"version":1,"records":{"default":{"accessToken":"mcode-token","refreshToken":"never-read","expiresAtMs":1796000000000}}})");
         home.write(".factory/.env", "FACTORY_API_KEY=fk-1\n");
         home.write(".factory/settings.json", R"({"providerKey": "never-read"})");
         variables["GROK_HOME"] = home.file("grok");

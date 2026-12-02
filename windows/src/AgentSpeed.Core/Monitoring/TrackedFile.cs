@@ -56,6 +56,9 @@ internal enum RootFamily
 
     /// <summary>An OpenBitFun ledger or a home's <c>projects</c> folder read by <see cref="OpenBitFun.OpenBitFunSource"/>; watched only (METRICS 4.21).</summary>
     OpenBitFun,
+
+    /// <summary>The folder of a MiniMax Code database read by <see cref="MCode.MCodeSource"/>; watched only (METRICS 4.22).</summary>
+    MCode,
 }
 
 /// <summary>Per-family file rules: names, parser and the sources it can produce (METRICS 2 and 4).</summary>
@@ -88,6 +91,7 @@ internal static class Families
         RootFamily.Devin => TranscriptNaming.DevinDatabase,
         RootFamily.Qoder => TranscriptNaming.QoderDatabase,
         RootFamily.OpenBitFun => TranscriptNaming.OpenBitFunFiles,
+        RootFamily.MCode => TranscriptNaming.MCodeDatabase,
         _ => TranscriptNaming.Jsonl,
     };
 
@@ -143,6 +147,7 @@ internal static class Families
         RootFamily.QoderCli => enabled.Contains(SourceKind.QoderCli),
         RootFamily.CodeBuddyCode => enabled.Contains(SourceKind.CodeBuddyCode),
         RootFamily.OpenBitFun => enabled.Contains(SourceKind.OpenBitFun),
+        RootFamily.MCode => enabled.Contains(SourceKind.MCode),
         _ => false,
     };
 
@@ -168,6 +173,7 @@ internal static class Families
         SourceKind.QoderCli => RootFamily.QoderCli,
         SourceKind.CodeBuddyCode => RootFamily.CodeBuddyCode,
         SourceKind.OpenBitFun => RootFamily.OpenBitFun,
+        SourceKind.MCode => RootFamily.MCode,
         _ => RootFamily.Claude,
     };
 }

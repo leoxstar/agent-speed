@@ -68,6 +68,7 @@ public static class LocationEntries
         LocationFolder.QoderCli => "settings.sources.qoderCliHint",
         LocationFolder.CodeBuddyCode => "settings.sources.codebuddyCodeHint",
         LocationFolder.OpenBitFun => "settings.sources.openbitfunHint",
+        LocationFolder.MCode => "settings.sources.mcodeHint",
         _ => null,
     };
 

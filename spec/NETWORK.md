@@ -289,3 +289,4 @@ the credential itself.
 | Qoder (browser session, off by default) | `qoder.com`, `qoder.com.cn` |
 | WorkBuddy (browser session, off by default) | `www.workbuddy.cn` |
 | Antigravity | `127.0.0.1`; agy's own requests for its usage report |
+| MiniMax Code | `agent.minimaxi.com` and `www.minimaxi.com` (CN), or `agent.minimax.io` and `platform.minimax.io` (Global) |

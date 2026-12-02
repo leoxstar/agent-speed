@@ -105,6 +105,7 @@ internal sealed partial record SourceLocations(
             QoderCliRoots = Roots(LocationFolder.QoderCli),
             CodeBuddyCodeRoots = Roots(LocationFolder.CodeBuddyCode),
             OpenBitFunRoots = OpenBitFunRootsOf(configuration),
+            MCodeRoots = MCodeRootsOf(configuration),
         };
     }
 

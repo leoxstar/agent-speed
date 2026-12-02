@@ -64,6 +64,8 @@ public sealed partial class QuotaVendorService
                 return AntigravityPlan(round, state, generation);
             case QuotaRoute.Qoder or QuotaRoute.WorkBuddy:
                 return BrowserPlan(route, round, state, generation);
+            case QuotaRoute.MCode:
+                return MCodePlan(round, state, generation);
             default:
                 return null;
         }
@@ -151,8 +153,83 @@ public sealed partial class QuotaVendorService
             QuotaRoute.Gemini => CredentialStamp.Of(Path.Combine(QuotaCredentials.Folder("GEMINI_CLI_HOME", variables) ?? home, ".gemini", "oauth_creds.json")),
             QuotaRoute.GrokBuildLive => CredentialStamp.Of(Path.Combine(QuotaCredentials.Folder("GROK_HOME", variables) ?? Path.Combine(home, ".grok"), "auth.json")),
             QuotaRoute.Droid when variables("FACTORY_API_KEY") is { Length: > 0 } => new CredentialStamp(null, 0, default, true),
+            QuotaRoute.MCode => CredentialStamp.Of(QuotaCredentials.MCodeFile(home, variables, out _)),
             _ => CredentialStamp.Of(Path.Combine(home, ".factory", ".env")),
         };
+    }
+
+    private FetchPlan? MCodePlan(QuotaVendorRound round, RouteState state, int generation)
+    {
+        if (!round.NetworkEnabled)
+        {
+            state.Status = QuotaRouteStatus.Of(QuotaStatusKind.NetworkOff);
+            return null;
+        }
+
+        if (!Asks(QuotaRoute.MCode, round))
+        {
+            NotRunning(state);
+            return null;
+        }
+
+        Resume(state);
+        var stamp = StampOf(QuotaRoute.MCode);
+        if (state.Stamp == stamp)
+        {
+            if (!state.HasCredential)
+            {
+                state.Status = QuotaRouteStatus.Of(QuotaStatusKind.NoCredential);
+                return null;
+            }
+
+            if (state.ExpiresAtMs is { } expires && round.NowMs >= expires)
+            {
+                state.Status = state.Settled = QuotaRouteStatus.Of(QuotaStatusKind.Expired);
+                state.SignedIn = false;
+                return null;
+            }
+
+            if (state.Cadence.LastOutcome == QuotaCadence.Outcome.Denied)
+            {
+                state.Status = QuotaRouteStatus.Denied(state.Host ?? QuotaHosts.MCodeOpenCn);
+                return null;
+            }
+
+            if (state.Cadence.Waits(round.NowMs))
+            {
+                return null;
+            }
+        }
+
+        state.Stamp = stamp;
+        if (QuotaCredentials.MCode(_environment.Home, _environment.Variables) is not { } found
+            || !QuotaCredentials.IsHeaderSafe(found.Token.Value))
+        {
+            state.HasCredential = false;
+            state.ExpiresAtMs = null;
+            state.Status = state.Settled = QuotaRouteStatus.Of(QuotaStatusKind.NoCredential);
+            state.SignedIn = false;
+            return null;
+        }
+
+        state.HasCredential = true;
+        state.ExpiresAtMs = found.Token.ExpiresAtMs;
+        if (found.Token.IsExpired(round.NowMs))
+        {
+            state.Status = state.Settled = QuotaRouteStatus.Of(QuotaStatusKind.Expired);
+            state.SignedIn = false;
+            return null;
+        }
+
+        state.SignedIn = true;
+        var fingerprint = QuotaFingerprint.Of(found.Token.Value + "|" + found.Region.Key());
+        if (!Gate(QuotaRoute.MCode, round, fingerprint, state, found.Region.OpenPlatformHost()))
+        {
+            return null;
+        }
+
+        var known = state.MCodeGroup is { } learned && learned.Credential == fingerprint ? (true, learned.OpGroupId) : (false, null);
+        return new MCodeFetch(fingerprint, found.Token.Value, found.Region, known, _environment.UserAgent) { Generation = generation };
     }
 
     /// <summary>The secret store is read only when a request could go out; a new key or region forgets the route first.</summary>

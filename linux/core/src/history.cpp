@@ -312,7 +312,8 @@ bool isQuotaSource(SourceKind source) {
         case SourceKind::ZCode:
         case SourceKind::Qoder:
         case SourceKind::QoderCli:
-        case SourceKind::WorkBuddy: return true;
+        case SourceKind::WorkBuddy:
+        case SourceKind::MCode: return true;
         default: return false;
     }
 }

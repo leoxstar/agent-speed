@@ -8,8 +8,8 @@ shared fixtures in `spec/fixtures/`.
 
 | Term | Meaning |
 | --- | --- |
-| Source | `codex`, `claudeCode`, `claudeDesktop`, `deepseek` (display name **DSH**, DeepSeek Harness), `opencode`, `gemini` (Gemini CLI), `omp` (oh-my-pi), `antigravity` (Google Antigravity), `workbuddy` (Tencent WorkBuddy, China edition), `workbuddyAi` (WorkBuddy AI, international edition), `zcode` (ZCode), `kimi` (Kimi Code CLI), `grokBuild` (Grok Build), `pi` (Pi Coding Agent), `openclaw` (OpenClaw), `hermes` (Hermes Agent, Nous Research), `droid` (Factory Droid), `devin` (Devin CLI, Cognition), `qoder` (Qoder IDE, Alibaba), `qoderCli` (Qoder CLI), `codebuddyCode` (CodeBuddy Code, Tencent's CLI), `openbitfun` (OpenBitFun). This is the append-only *source order*. |
-| Agent | One transcript file. Agent id = absolute file path. Sub-agents have their own files and are separate agents. (OpenCode: one per session row, 4.5; Antigravity: one per conversation database, 4.8; OpenClaw: one per transcript window, 4.14; Hermes Agent: one per session id of a log folder, 4.15; Factory Droid: one per session transcript with its settings file, 4.16; Devin: one per session of a CLI database, 4.17; Qoder IDE: one per chat session of a database, 4.18; OpenBitFun: one per session, 4.21.) |
+| Source | `codex`, `claudeCode`, `claudeDesktop`, `deepseek` (display name **DSH**, DeepSeek Harness), `opencode`, `gemini` (Gemini CLI), `omp` (oh-my-pi), `antigravity` (Google Antigravity), `workbuddy` (Tencent WorkBuddy, China edition), `workbuddyAi` (WorkBuddy AI, international edition), `zcode` (ZCode), `kimi` (Kimi Code CLI), `grokBuild` (Grok Build), `pi` (Pi Coding Agent), `openclaw` (OpenClaw), `hermes` (Hermes Agent, Nous Research), `droid` (Factory Droid), `devin` (Devin CLI, Cognition), `qoder` (Qoder IDE, Alibaba), `qoderCli` (Qoder CLI), `codebuddyCode` (CodeBuddy Code, Tencent's CLI), `openbitfun` (OpenBitFun), `mcode` (MiniMax Code). This is the append-only *source order*. |
+| Agent | One transcript file. Agent id = absolute file path. Sub-agents have their own files and are separate agents. (OpenCode: one per session row, 4.5; Antigravity: one per conversation database, 4.8; OpenClaw: one per transcript window, 4.14; Hermes Agent: one per session id of a log folder, 4.15; Factory Droid: one per session transcript with its settings file, 4.16; Devin: one per session of a CLI database, 4.17; Qoder IDE: one per chat session of a database, 4.18; OpenBitFun: one per session, 4.21; MiniMax Code: one per session of `runtime-state.sqlite`, 4.22.) |
 | Response | One model API call that produced a usage record. |
 | Phase | `generating` (a request is in flight), `tools` (model finished, waiting for tool results), `idle` |
 
@@ -43,6 +43,7 @@ from cumulative session counters (4.16).
 | Qoder CLI (`qodercli`, `qoderclicn`: interactive, `-p`) | `$QODER_CONFIG_DIR/projects`, else `~/.qoder/projects`; `$QODERCN_CONFIG_DIR/projects`, else `~/.qoder-cn/projects` (4.19) | a config folder or its `projects` folder: that `projects` folder |
 | CodeBuddy Code (`codebuddy`, `cbc`: interactive, `-p`, ACP, Web UI) | `$CODEBUDDY_CONFIG_DIR/projects` when the variable is not blank, else `~/.codebuddy/projects` (4.20) | a config folder or its `projects` folder: that `projects` folder |
 | OpenBitFun (desktop app; command-line edition `openbitfun`) | the ledger `<U>/data/token_usage/records`, with `<U>` = `$OPENBITFUN_USER_ROOT`, else `<config>/openbitfun` (macOS `~/Library/Application Support`, Windows `%APPDATA%`, Linux `$XDG_CONFIG_HOME`, else `~/.config`), and the home `$OPENBITFUN_HOME`, else `~/.openbitfun` (4.21) | a user data folder or its `token_usage` folder (a ledger), a home (`.openbitfun`), or a folder that is both (4.21) |
+| MiniMax Code (`mcode`: interactive, `exec`, `acp`, T3 Code ACP) | `<dataDir>/v2/sqlite/runtime-state.sqlite`, with `<dataDir>` = `$MINIMAX_DATA_DIR`, else `$MAVIS_DATA_DIR`, else `~/.minimax` (4.22) | a data folder (`~/.minimax`), its `v2` or `v2/sqlite` folder, or `runtime-state.sqlite`: one database (4.22) |
 
 `~` is `HOME` on macOS and `%USERPROFILE%` on Windows. Claude Code and Claude Desktop share one root; each file is
 assigned to a source by its `entrypoint` field (section 4.1). Ordinary Claude Desktop chat conversations are not stored
@@ -70,9 +71,9 @@ response today, sub-agents not counted (4.21).
 ### 2.1 Location lists
 
 Every source group of the settings (DESIGN 5) has a *location list* (issue #45): Claude Code and Claude Desktop share
-one, every other source has its own. The twenty-one lists are named `codex`, `claude`, `dsh`, `opencode`, `gemini`,
+one, every other source has its own. The twenty-two lists are named `codex`, `claude`, `dsh`, `opencode`, `gemini`,
 `omp`, `antigravity`, `workbuddy`, `workbuddyAi`, `zcode`, `kimi`, `grokBuild`, `pi`, `openclaw`, `hermes`, `droid`,
-`devin`, `qoder`, `qoderCli`, `codebuddyCode`, `openbitfun`.
+`devin`, `qoder`, `qoderCli`, `codebuddyCode`, `openbitfun`, `mcode`.
 
 - **Entries.** An entry is either `automatic` — every root of the table's *Root* column, derived from the environment
   whenever roots are resolved, exactly as before lists existed (Codex: the sessions root and the agent-scoped Codex home
@@ -215,7 +216,7 @@ false (Codex records only the user's speed setting, not the tier a request was b
 - `speed = output / ((endMs - startMs') / 1000)` — this is end-to-end output speed and includes time to first token.
 - `firstMs` = when the response's first content was written (Claude 4.1, Codex 4.2), or its first token arrived
   (Devin 4.17; WorkBuddy and CodeBuddy Code when the call's attempts are measured, 4.9; OpenBitFun with exact timing,
-  4.21), else null: no other source's
+  4.21; MiniMax Code when `decode_duration_ms < request_duration_ms`, 4.22), else null: no other source's
   log says it. `firstMs − startMs` is the response's first-content latency (6.9 L); it is never part of the interval.
 
 ### 3.4 Deduplication
@@ -2560,6 +2561,41 @@ needs no analysis version.
   was run (`spec/research/openbitfun.md`). The Windows desktop executable is assumed to keep the macOS name.
   Verification target (by hand): the output tokens of a session's records against OpenBitFun's own usage view.
 
+### 4.22 MiniMax Code (`mcode`)
+
+MiniMax Code (`@minimax-ai/code`, interactive CLI, `exec`, `acp`, and `@minimax-ai/code-acp` under T3 Code) stores its
+runtime session state in a WAL-mode SQLite database (`spec/research/mcode.md`). The reference reader is
+`spec/tools/mcode_reference.py`, and its fixtures are `spec/fixtures/mcode/` with `spec/fixtures/mcode-expected.json`.
+
+- **Root**: `<dataDir>/v2/sqlite/runtime-state.sqlite`, where `<dataDir>` is `$MINIMAX_DATA_DIR` (trimmed when
+  non-blank), else `$MAVIS_DATA_DIR` (trimmed when non-blank), else `~/.minimax`. A user location may name
+  `runtime-state.sqlite` directly or any ancestor folder (`<dir>/runtime-state.sqlite`,
+  `<dir>/sqlite/runtime-state.sqlite`, `<dir>/v2/sqlite/runtime-state.sqlite`).
+- **Database**: opened read-only (`immutable=1` when the WAL header is set and no `-wal` file exists, else `mode=ro`),
+  read in one transaction (`BEGIN` … `ROLLBACK`).
+  - `local_runtime_sessions`: `session_id`, `project_workspace_dir`, `workspace_dir`, `parent_session_id`. Each session
+    is one agent (`<dbPath>#<session_id>`). `cwd` is `project_workspace_dir`, else `workspace_dir`; `project` is the
+    last path segment of `cwd`, else `session_id`. A non-empty `parent_session_id` marks a sub-agent (excluded from the
+    main session count; parent agent id `<dbPath>#<parent_session_id>`).
+  - `local_runtime_message_rows`: `id` (monotonic), `session_id`, `msg_id`, `role`, `created_at_ms`, `data_json`
+    (rows over 32 MiB are treated as malformed).
+- **Responses**: each `assistant` row whose `data_json.usage` is an object:
+  - `cachedInput = cache_read`, `cacheWriteInput = cache_write`, `input = min(10^12, input_tokens + cachedInput + cacheWriteInput)`,
+    `output = output_tokens`, `reasoning = 0`, `cacheWrite1hInput = 0`, `provider = null`, `fast = false`, `final = true`.
+    Rows with `input == 0 && output == 0` are skipped.
+  - `endMs = created_at_ms` (finite ms).
+  - `startMs = endMs - request_duration_ms` when `request_duration_ms` is finite and `> 0`, else `null`.
+  - `firstMs = endMs - decode_duration_ms` when `startMs != null`, `decode_duration_ms` is finite, and
+    `0 <= decode_duration_ms < request_duration_ms`, else `null`.
+  - `model`: `context_usage_telemetry.model` (non-empty), else `data_json.model` (non-empty), else `null`.
+  - Deduplication key: `mcode:canonical:<canonical_message_id>` when `canonical_message_id` is non-empty, else
+    `mcode:msg:<msg_id>` when `msg_id` is non-empty, else `mcode:<session_id>:row:<id>`. Keys are owned per agent so
+    forked/copied rows in the same or another database are never double-counted.
+- **Phase**: `role == "user"` → `generating`; `role == "assistant"` → `tools` when `finish_reason == "toolUse"` (or
+  `finish_reason` is absent and `tool_calls` is a non-empty array), else `idle`.
+- **Traffic** (10.5): `name` in `mcode`, `minimax-code`, or a script host whose arguments contain `/@minimax-ai/code/`
+  or `/@minimax-ai/code-acp/`.
+
 ## 5. Reading files
 
 - Startup reading order (it decides which file owns a duplicated key): files sorted by modification time ascending,
@@ -3759,6 +3795,7 @@ desktop app that runs its agent on its own executable, so its row needs the argu
 | `qoderCli` | `name` in `qodercli`, `qoderclicn` (native installers), or a script host whose arguments contain `/@qoder-ai/qodercli/` (npm `bundle/qodercli.js`). |
 | `codebuddyCode` | A script host whose arguments contain `/@tencent-ai/codebuddy-code/`: the npm package's `bin/codebuddy`, which the `codebuddy`, `codebuddy-code` and `cbc` links start (Windows: npm's shims run `node.exe` on the same path), and its `bin/cbc-prewarm` and `bin/codebuddy-lowmem`. No native build was found. WorkBuddy's embedded copy runs from `app.asar.unpacked/cli/` and is WorkBuddy's row. Read from the npm package; not verified with a running CLI. |
 | `openbitfun` | `name == openbitfun` (the command-line edition, Linux) or `name == openbitfun-desktop`: the desktop app's own executable (macOS `OpenBitFun.app/Contents/MacOS/openbitfun-desktop`, bundle id `com.openbitfun.desktop`, observed in the 1.0.12 bundle; Windows and Linux assumed the same name), whose process runs OpenBitFun's agent runtime and makes the model calls (4.21). The whole app tree counts, as DeepSeek Harness's. |
+| `mcode` | `name` in `mcode`, `minimax-code` (the CLI wrapper and JS `process.title`), or a script host whose arguments contain `/@minimax-ai/code/` or `/@minimax-ai/code-acp/` (interactive CLI, `mcode exec`, `mcode acp`, T3 Code ACP; 4.22). |
 
 The desktop apps' own processes are **not** agent processes, nor are their Electron or Tauri helpers: macOS
 `/Applications/{Claude,ChatGPT,Codex,OpenCode,Antigravity,Devin,Qoder IDE}.app/Contents/MacOS/<name>`; Windows executables directly in

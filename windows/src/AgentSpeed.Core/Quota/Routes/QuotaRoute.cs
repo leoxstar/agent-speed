@@ -19,6 +19,7 @@ public enum QuotaRoute
     Zcode,
     Qoder,
     WorkBuddy,
+    MCode,
 }
 
 public static class QuotaRoutes
@@ -35,6 +36,7 @@ public static class QuotaRoutes
         QuotaRoute.Droid => SourceKind.Droid,
         QuotaRoute.Zcode => SourceKind.ZCode,
         QuotaRoute.Qoder => SourceKind.Qoder,
+        QuotaRoute.MCode => SourceKind.MCode,
         _ => SourceKind.WorkBuddy,
     };
 
@@ -58,6 +60,7 @@ public static class QuotaRoutes
         QuotaRoute.Droid => QuotaHosts.Factory,
         QuotaRoute.Zcode => region.Host(),
         QuotaRoute.Qoder => site ?? QuotaHosts.Qoder,
+        QuotaRoute.MCode => site ?? QuotaHosts.MCodeOpenCn,
         _ => QuotaHosts.WorkBuddy,
     };
 

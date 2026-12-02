@@ -185,4 +185,32 @@ struct QuotaVendorFixtureTests {
         let injected = BrowserCookie(host: "qoder.com", name: "a", value: "b\r\nX-Evil: 1", expiresS: 0)
         #expect(CookieHeader.join([injected], site: "qoder.com", nowS: 0) == nil)
     }
+
+    // MARK: MiniMax Code (9.11)
+
+    @Test func mcodeIdentitySigningAndRemains() throws {
+        let user = try Self.item("mcodeUser")
+        #expect(MCodeQuota.userId(try #require(user["body"])) == user["expected"]?.string)
+        let extra = try Self.item("mcodeExtra")
+        let extraBody = try #require(extra["body"])
+        let ctx = try #require(MCodeQuota.billingContext(extraBody))
+        #expect(ctx.hasTokenPlan == extra["expected"]?["hasTokenPlan"]?.bool)
+        #expect(ctx.opGroupId == extra["expected"]?["opGroupId"]?.string)
+        for name in ["mcodeSign", "mcodeSignPost"] {
+            let s = try Self.item(name)
+            let sig = MCodeQuota.sign(pathAndQuery: s["pathAndQuery"]?.string ?? "",
+                                      body: s["body"]?.string ?? "",
+                                      unixMs: try #require(s["unixMs"]?.int64))
+            #expect(sig.timestamp == s["expected"]?["x-timestamp"]?.string, "\(name) timestamp")
+            #expect(sig.signature == s["expected"]?["x-signature"]?.string, "\(name) signature")
+            #expect(sig.yy == s["expected"]?["yy"]?.string, "\(name) yy")
+        }
+        for name in ["mcodeRemains", "mcodeUnlimited"] {
+            let item = try Self.item(name)
+            Self.expectWindows(MCodeQuota.windows(try #require(item["body"])), item["expected"], name)
+        }
+        let failure = try Self.item("mcodeFailure")
+        #expect(failure["expected"]?.isNull == true)
+        #expect(MCodeQuota.windows(try #require(failure["body"])) == nil)
+    }
 }

@@ -155,6 +155,18 @@ public final class LiveMonitor {
         return TranscriptLocations.defaultOpenbitfunRoots.contains { $0.path == folder && OpenBitFunPaths.isDirectory(folder) }
     }
 
+    /// MiniMax Code's folder holding `runtime-state.sqlite` (default `~/.minimax/v2/sqlite`, METRICS 4.22).
+    public nonisolated static var defaultMCodeRoot: URL {
+        URL(fileURLWithPath: TranscriptLocations.defaultMCodeRoots[0].displayFolder, isDirectory: true)
+    }
+
+    /// Whether a path names a MiniMax Code database now (`runtime-state.sqlite`, or a folder containing it).
+    public nonisolated static func mcodeLocationExists(_ url: URL) -> Bool {
+        let path = TranscriptDiscovery.normalizedRoot(url.path)
+        if MCodePaths.database(ofLocation: path) != nil { return true }
+        return TranscriptLocations.defaultMCodeRoots.contains { $0.displayFolder == path && $0.database != nil }
+    }
+
     /// Qoder CLI's `projects` folders: `$QODER_CONFIG_DIR` or `~/.qoder`, then `$QODERCN_CONFIG_DIR` or `~/.qoder-cn`
     /// (the automatic entry of its location list).
     public nonisolated static var defaultQoderCliRoots: [URL] { TranscriptLocations.defaultQoderCliRoots }

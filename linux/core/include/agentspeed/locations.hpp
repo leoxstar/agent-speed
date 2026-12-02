@@ -12,6 +12,7 @@
 #include "agentspeed/devin.hpp"
 #include "agentspeed/hermes.hpp"
 #include "agentspeed/location_lists.hpp"
+#include "agentspeed/mcode.hpp"
 #include "agentspeed/model.hpp"
 #include "agentspeed/openbitfun.hpp"
 #include "agentspeed/qoder.hpp"
@@ -86,6 +87,8 @@ struct SourceLocations {
     std::vector<qoder::Root> qoderRoots;
     // OpenBitFun's roots (METRICS 4.21): the automatic entry's ledger and home, then the user locations, each once.
     std::vector<openbitfun::Root> openBitFunRoots;
+    // MiniMax Code's roots (METRICS 4.22): the automatic entry's database, then the user locations, each once.
+    std::vector<mcode::Root> mcodeRoots;
     // Gemini CLI's `settings.json` of each root (EXECUTION-MODES, Configured values).
     std::map<std::string, std::string> geminiSettings;
     // The list holds the automatic entry, so roots it finds later (omp profiles, Pi's custom session folder, OpenClaw's

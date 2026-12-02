@@ -116,6 +116,7 @@ RootFamily familyOf(SourceKind source) {
         case SourceKind::QoderCli: return RootFamily::QoderCli;
         case SourceKind::CodeBuddyCode: return RootFamily::CodeBuddyCode;
         case SourceKind::OpenBitFun: return RootFamily::OpenBitFun;
+        case SourceKind::MCode: return RootFamily::MCode;
         default: return RootFamily::Claude;
     }
 }
@@ -351,6 +352,7 @@ std::string SourceLocations::defaultRoot(SourceKind source, const Environment& e
         case RootFamily::QoderCli: return qoder::cliRoots(environment, home).front();
         case RootFamily::CodeBuddyCode: return codebuddy::automaticRoot(environment, home);
         case RootFamily::OpenBitFun: return openbitfun::automatic(environment, home).ledger;
+        case RootFamily::MCode: return mcode::automaticDataDir(environment, home);
     }
     return {};
 }

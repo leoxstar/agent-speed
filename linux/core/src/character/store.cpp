@@ -324,6 +324,7 @@ std::optional<std::string> fallback(SourceKind source) {
         case SourceKind::WorkBuddy:
         case SourceKind::WorkBuddyAi:
         case SourceKind::CodeBuddyCode: return "tencent";
+        case SourceKind::MCode: return "minimax";
         default: return std::nullopt;
     }
 }

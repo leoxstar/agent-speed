@@ -31,6 +31,7 @@ std::string_view vendorRouteId(VendorRoute route) {
         case VendorRoute::Zcode: return "zcode";
         case VendorRoute::Qoder: return "qoder";
         case VendorRoute::WorkBuddy: return "workbuddy";
+        case VendorRoute::MCode: return "mcode";
     }
     return "";
 }
@@ -47,6 +48,7 @@ SourceKind vendorRouteSource(VendorRoute route) {
         case VendorRoute::Zcode: return SourceKind::ZCode;
         case VendorRoute::Qoder: return SourceKind::Qoder;
         case VendorRoute::WorkBuddy: return SourceKind::WorkBuddy;
+        case VendorRoute::MCode: return SourceKind::MCode;
     }
     return SourceKind::GrokBuild;
 }
@@ -136,6 +138,7 @@ std::optional<VendorStatus> VendorReadings::status(SourceKind source) const {
         case SourceKind::Qoder:
         case SourceKind::QoderCli: return status(VendorRoute::Qoder);
         case SourceKind::WorkBuddy: return status(VendorRoute::WorkBuddy);
+        case SourceKind::MCode: return status(VendorRoute::MCode);
         default: return std::nullopt;
     }
 }
@@ -269,6 +272,7 @@ void VendorService::apply(FetchResult result) {
     st.account = result.credential.account;
     st.cadence.record(result.outcome, result.startedMs, result.credential);
     if (result.geminiProject) st.geminiProject = std::make_pair(result.credential.account, *result.geminiProject);
+    if (result.mcodeGroup) st.mcodeGroup = std::make_pair(result.credential.account, *result.mcodeGroup);
     forgottenTokens_.insert(result.forgetTokens.begin(), result.forgetTokens.end());
     const std::string host = st.reading.host.value_or(result.host);
     const bool browserRoute = readsBrowser(result.route);

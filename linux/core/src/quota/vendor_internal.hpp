@@ -38,6 +38,8 @@ struct VendorService::RouteState {
     std::optional<std::int64_t> checkedMs;
     // Gemini: the project of the current token, learned once per token.
     std::optional<std::pair<Fingerprint, std::optional<std::string>>> geminiProject;
+    // MiniMax Code: the Coding Plan `op_group_id` of the current token, learned once per token.
+    std::optional<std::pair<Fingerprint, std::string>> mcodeGroup;
     std::optional<FileProbe> probe;
     bool inFlight = false;
 };
@@ -54,6 +56,8 @@ struct VendorService::FetchResult {
     bool noCertificates = false;
     // Gemini: the project `loadCodeAssist` gave (none when it named none).
     std::optional<std::optional<std::string>> geminiProject;
+    // MiniMax Code: the `op_group_id` learned for the token.
+    std::optional<std::string> mcodeGroup;
     // Antigravity: processes whose token a 401/403 made the reader forget.
     std::set<std::int64_t> forgetTokens;
     std::string host;
@@ -79,6 +83,9 @@ void single(const Context& context, VendorService::FetchResult base, http::Reque
 // `loadCodeAssist` when the token's project is not known yet, then `retrieveUserQuota`.
 void gemini(const Context& context, VendorService::FetchResult base, std::string token,
             std::optional<std::optional<std::string>> project);
+// MiniMax Code: `user/info` + `get_user_extra_info` when `op_group_id` is not known yet, then `coding_plan/remains`.
+void mcode(const Context& context, VendorService::FetchResult base, std::string token, requests::MCodeRegion region,
+           std::optional<std::string> opGroupId);
 // The servers' addresses in order, until one answers; when none gives windows, `report` (if any) instead, whose
 // outcome is the round's.
 void antigravity(const Context& context, VendorService::FetchResult base, std::vector<AntigravityServer> servers,

@@ -33,7 +33,7 @@ std::optional<RootFamily> listNamed(std::string_view name);
 // One folder per source, the single setting of earlier versions; nullopt reads the automatic roots.
 struct RootSettings {
     std::optional<std::string> codex, claude, dsh, openCode, gemini, omp, antigravity, workBuddy, workBuddyAi, zcode, kimi,
-        grokBuild, pi, openClaw, hermes, droid, devin, qoder, qoderCli, codeBuddyCode, openBitFun;
+        grokBuild, pi, openClaw, hermes, droid, devin, qoder, qoderCli, codeBuddyCode, openBitFun, mcode;
 };
 
 enum class AddOutcome { Added, RestoredAutomatic, AlreadyListed, AlreadyAutomatic, Full, Invalid };

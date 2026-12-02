@@ -33,6 +33,9 @@ public sealed class QuotaRouteRequestTests
             "/api/monitor/usage/quota/limit" => Body("zcode"),
             "/api/v2/me/usages/big_model_credits" => Body("qoder"),
             "/billing/meter/get-user-resource-summary" => Body("workbuddy"),
+            "/v1/api/user/info" => Body("mcodeUserInfo"),
+            "/matrix/api/v1/user/get_user_extra_info" => Body("mcodeExtra"),
+            "/v1/api/openplatform/coding_plan/remains" => Body("mcode"),
             "/exa.language_server_pb.LanguageServerService/RetrieveUserQuotaSummary" => Body("antigravity"),
             _ => "{}",
         });
@@ -46,7 +49,7 @@ public sealed class QuotaRouteRequestTests
         var readings = await h.RoundAsync(routes);
 
         var wire = server.Requests.ToDictionary(r => r.Path.Split('?')[0]);
-        Assert.Equal(9, wire.Count);
+        Assert.Equal(12, wire.Count);
         AssertWire(wire["/v1/billing"], "GET", ["accept", "authorization", "x-xai-token-auth", "user-agent"],
             ("Authorization", "Bearer grok-key"), ("x-xai-token-auth", "xai-grok-cli"), ("Accept", "application/json"), ("User-Agent", Ua));
         AssertWire(wire["/coding/v1/usages"], "GET", ["accept", "authorization", "user-agent"], ("Authorization", "Bearer kimi-tok"));
@@ -66,7 +69,8 @@ public sealed class QuotaRouteRequestTests
 
         // Every request named a NETWORK 9 host before the stub stood in for it; none went to Anthropic.
         Assert.Equal(
-            new[] { QuotaHosts.Grok, QuotaHosts.Kimi, QuotaHosts.Gemini, QuotaHosts.Factory, QuotaHosts.Zai, QuotaHosts.Qoder, QuotaHosts.WorkBuddy, QuotaHosts.Loopback }
+            new[] { QuotaHosts.Grok, QuotaHosts.Kimi, QuotaHosts.Gemini, QuotaHosts.Factory, QuotaHosts.Zai, QuotaHosts.Qoder, QuotaHosts.WorkBuddy,
+                QuotaHosts.MCodeAgentCn, QuotaHosts.MCodeOpenCn, QuotaHosts.Loopback }
                 .Order(StringComparer.Ordinal),
             transport.Sent.Select(r => r.Url.Host).Distinct().Order(StringComparer.Ordinal));
         Assert.DoesNotContain(transport.Sent, r => r.Url.Host.Contains("anthropic", StringComparison.Ordinal) || r.Url.Host.Contains("claude", StringComparison.Ordinal));
@@ -78,6 +82,7 @@ public sealed class QuotaRouteRequestTests
         QuotaVendorFixtureTests.AssertWindows(Vendor("zcode").GetProperty("expected"), readings.Snapshot(SourceKind.ZCode)!.Windows);
         QuotaVendorFixtureTests.AssertWindows(Vendor("qoder").GetProperty("expected"), readings.Snapshot(SourceKind.Qoder)!.Windows);
         QuotaVendorFixtureTests.AssertWindows(Vendor("workbuddy").GetProperty("expected"), readings.Snapshot(SourceKind.WorkBuddy)!.Windows);
+        QuotaVendorFixtureTests.AssertWindows(Vendor("mcode").GetProperty("expected"), readings.Snapshot(SourceKind.MCode)!.Windows);
         QuotaVendorFixtureTests.AssertWindows(Vendor("antigravity").GetProperty("expected"), readings.Snapshot(SourceKind.Antigravity)!.Windows);
         foreach (var route in routes)
         {

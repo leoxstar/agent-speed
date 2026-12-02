@@ -179,6 +179,11 @@ struct AgentProcessRules: Sendable {
         // OpenBitFun's command-line edition and the desktop app's own executable, whose process runs the agent runtime
         // and makes the model calls: the whole app tree counts.
         if name == "openbitfun" || name == "openbitfun-desktop" { return .openbitfun }
+        // MiniMax Code CLI wrapper, JS process.title, and Node scripts for `@minimax-ai/code` / `@minimax-ai/code-acp`.
+        if name == "mcode" || name == "minimax-code"
+            || script.contains("/@minimax-ai/code/") || script.contains("/@minimax-ai/code-acp/") {
+            return .mcode
+        }
         // Only the embedded CodeBuddy Code CLI is the agent; the app, its helpers and its daemon are not.
         if let edition = workbuddyEdition(executable: executable, bundleIdentifier: bundleIdentifier),
            (arguments() ?? []).dropFirst().contains(where: { platform.normalize($0).contains(Self.workbuddyCLI) }) {

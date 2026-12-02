@@ -38,7 +38,7 @@ struct QuotaPhaseTwoTests {
         let defaults = UserDefaults(suiteName: suite)!
         defaults.removePersistentDomain(forName: suite)
         let settings = AppSettings(defaults: defaults)
-        #expect(settings.quotaRoutes == [.grokBuild, .devin, .antigravity, .kimi, .gemini, .droid])
+        #expect(settings.quotaRoutes == [.grokBuild, .devin, .antigravity, .kimi, .gemini, .droid, .mcode])
         #expect(!settings.quotaGrokBuildLive && !settings.quotaZcode && !settings.quotaQoder && !settings.quotaWorkBuddy)
         #expect(settings.quotaZcodeRegion == .global)
         settings.quotaGrokBuildLive = true

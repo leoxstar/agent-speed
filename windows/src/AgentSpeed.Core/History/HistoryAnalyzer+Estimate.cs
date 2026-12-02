@@ -29,7 +29,7 @@ internal sealed partial class HistoryAnalyzer
     /// <summary>Families whose source has a quota: only their files keep a share.</summary>
     private static bool KeepsEstimate(RootFamily family) => family is RootFamily.Codex or RootFamily.Claude or RootFamily.Gemini
         or RootFamily.Antigravity or RootFamily.WorkBuddy or RootFamily.ZCode or RootFamily.Kimi or RootFamily.GrokBuild or RootFamily.Droid
-        or RootFamily.Devin or RootFamily.Qoder or RootFamily.QoderCli;
+        or RootFamily.Devin or RootFamily.Qoder or RootFamily.QoderCli or RootFamily.MCode;
 
     /// <summary>A file of such a family modified within 8 days (unknown: always) whose share is missing or of another version.</summary>
     private bool EstimateMissing(RootFamily family, string path, long? modifiedMs, long nowMs) =>

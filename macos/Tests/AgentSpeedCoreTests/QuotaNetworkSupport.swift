@@ -81,7 +81,7 @@ final class FixedBrowser: BrowserSessionReading, @unchecked Sendable {
 }
 
 extension QuotaVendorEnvironment {
-    static func test(home: URL, transport: ScriptedQuotaTransport, variables: [String: String] = [:],
+    static func test(home: URL, transport: any QuotaHTTPTransport, variables: [String: String] = [:],
                      zcodeKey: String? = nil, browser: FixedBrowser = FixedBrowser(nil),
                      antigravity: [AntigravityServer] = [], agyRuns: Bool = false, report: FixedReport? = nil,
                      nowMs: Int64 = QuotaServiceTests.now) -> QuotaVendorEnvironment {

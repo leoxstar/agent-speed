@@ -25,6 +25,7 @@ public static class QuotaSwitchRows
         LocationFolder.ZCode => [QuotaRoute.Zcode],
         LocationFolder.Qoder => [QuotaRoute.Qoder],
         LocationFolder.WorkBuddy => [QuotaRoute.WorkBuddy],
+        LocationFolder.MCode => [QuotaRoute.MCode],
         _ => [],
     };
 
@@ -39,6 +40,8 @@ public static class QuotaSwitchRows
         QuotaRoute.Droid => "settings.quota.droid",
         QuotaRoute.Zcode => "settings.quota.zcode",
         QuotaRoute.Qoder => "settings.quota.qoder",
+        QuotaRoute.WorkBuddy => "settings.quota.workbuddy",
+        QuotaRoute.MCode => "settings.quota.mcode",
         _ => "settings.quota.workbuddy",
     };
 

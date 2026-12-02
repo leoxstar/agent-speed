@@ -12,10 +12,16 @@ public static class QuotaHosts
     public const string Qoder = "qoder.com";
     public const string QoderCn = "qoder.com.cn";
     public const string WorkBuddy = "www.workbuddy.cn";
+    public const string MCodeAgentCn = "agent.minimaxi.com";
+    public const string MCodeAgentEn = "agent.minimax.io";
+    public const string MCodeOpenCn = "www.minimaxi.com";
+    public const string MCodeOpenEn = "platform.minimax.io";
     public const string Loopback = "127.0.0.1";
 
     public static IReadOnlySet<string> Remote { get; } =
-        new HashSet<string>([Grok, Kimi, Gemini, Factory, Zai, Bigmodel, Qoder, QoderCn, WorkBuddy], StringComparer.Ordinal);
+        new HashSet<string>(
+            [Grok, Kimi, Gemini, Factory, Zai, Bigmodel, Qoder, QoderCn, WorkBuddy, MCodeAgentCn, MCodeAgentEn, MCodeOpenCn, MCodeOpenEn],
+            StringComparer.Ordinal);
 
     public static bool IsLoopback(Uri url) => url is { IsAbsoluteUri: true } && url.Host == Loopback;
 

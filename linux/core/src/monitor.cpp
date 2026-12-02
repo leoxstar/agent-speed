@@ -49,7 +49,7 @@ std::int64_t nextEpoch() {
 
 std::set<SourceKind> MonitorConfig::allSources() {
     std::set<SourceKind> all;
-    for (int k = 0; k <= static_cast<int>(SourceKind::OpenBitFun); ++k) all.insert(static_cast<SourceKind>(k));
+    for (int k = 0; k <= static_cast<int>(SourceKind::MCode); ++k) all.insert(static_cast<SourceKind>(k));
     return all;
 }
 
@@ -104,6 +104,7 @@ bool Monitor::familyEnabled(RootFamily family) const {
         case RootFamily::QoderCli: return e.contains(SourceKind::QoderCli);
         case RootFamily::CodeBuddyCode: return e.contains(SourceKind::CodeBuddyCode);
         case RootFamily::OpenBitFun: return e.contains(SourceKind::OpenBitFun);
+        case RootFamily::MCode: return e.contains(SourceKind::MCode);
     }
     return false;
 }
@@ -403,6 +404,9 @@ std::optional<std::string> Monitor::cwdOf(const std::string& id) const {
     if (openBitFun_) {
         if (auto cwd = openBitFun_->cwdOf(id)) return cwd;
     }
+    if (mcode_) {
+        if (auto cwd = mcode_->cwdOf(id)) return cwd;
+    }
     const auto remote = remote_->cwds.find(id);
     return remote == remote_->cwds.end() ? std::nullopt : remote->second;
 }
@@ -472,6 +476,8 @@ std::vector<traffic::AgentFacts> Monitor::trafficAgents(std::int64_t nowMs) {
             f.cwdPath = qoder_->cwdOf(id);
         } else if (info.source == SourceKind::OpenBitFun && openBitFun_) {
             f.cwdPath = openBitFun_->cwdOf(id);
+        } else if (info.source == SourceKind::MCode && mcode_) {
+            f.cwdPath = mcode_->cwdOf(id);
         }
         const bool stale = info.lastLineMs && nowMs - *info.lastLineMs > 300'000;
         if (info.phase != Phase::Idle && !stale) f.active.emplace_back(nowMs, nowMs);
@@ -615,6 +621,8 @@ int Monitor::sessionCount(SourceKind kind, std::int64_t todayStartMs) const {
     if (kind == SourceKind::Qoder) return qoder_ ? qoder_->activeSessionCount(todayStartMs) : 0;
     // OpenBitFun: the sessions with a response today, sub-agents not counted (METRICS 4.21).
     if (kind == SourceKind::OpenBitFun) return openBitFun_ ? openBitFun_->activeSessionCount(todayStartMs) : 0;
+    // MiniMax Code: main sessions with a row today, sub-agents not counted (METRICS 4.22).
+    if (kind == SourceKind::MCode) return mcode_ ? mcode_->activeSessionCount(todayStartMs) : 0;
     if (kind == SourceKind::OpenCode || kind == SourceKind::ZCode || kind == SourceKind::OpenClaw) {
         int count = 0;
         for (const auto& [id, agent] : agents_) {

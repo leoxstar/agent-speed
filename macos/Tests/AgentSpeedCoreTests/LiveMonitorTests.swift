@@ -32,7 +32,8 @@ struct LiveMonitorTests {
             droidRoot: directory.file("missing-droid"),
             qoderRoot: directory.file("missing-qoder"),
             qoderCliRoot: directory.file("missing-qoder-cli"),
-            openbitfunRoot: directory.file("missing-openbitfun")
+            openbitfunRoot: directory.file("missing-openbitfun"),
+            mcodeRoot: directory.file("missing-mcode")
         ))
         monitor.start()
         defer { monitor.stop() }

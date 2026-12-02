@@ -156,6 +156,106 @@ public static class QuotaCredentials
         }
     }
 
+    public static string? MCodeFile(string home, Func<string, string?> environment, out MCodeRegion region)
+    {
+        var dataDir = MCode.MCodePaths.AutomaticDataDir(environment, OperatingSystem.IsWindows(), home);
+        region = MCodeRegion.Cn;
+        string? bestPath = null;
+        long bestExpires = long.MinValue;
+        foreach (var candidateRegion in new[] { MCodeRegion.Cn, MCodeRegion.En })
+        {
+            var path = Path.Combine(dataDir, "auth", "prod", candidateRegion.Key(), "mcode-public", "auth.json");
+            if (!File.Exists(path))
+            {
+                continue;
+            }
+
+            if (bestPath is null)
+            {
+                bestPath = path;
+                region = candidateRegion;
+            }
+
+            if (ReadMCodeToken(path) is { } tok && (tok.ExpiresAtMs ?? long.MinValue) > bestExpires)
+            {
+                bestExpires = tok.ExpiresAtMs ?? long.MinValue;
+                bestPath = path;
+                region = candidateRegion;
+            }
+        }
+
+        return bestPath;
+    }
+
+    public static (QuotaToken Token, MCodeRegion Region)? MCode(string home, Func<string, string?> environment)
+    {
+        var dataDir = MCode.MCodePaths.AutomaticDataDir(environment, OperatingSystem.IsWindows(), home);
+        (QuotaToken Token, MCodeRegion Region)? best = null;
+        foreach (var region in new[] { MCodeRegion.Cn, MCodeRegion.En })
+        {
+            var path = Path.Combine(dataDir, "auth", "prod", region.Key(), "mcode-public", "auth.json");
+            if (ReadMCodeToken(path) is not { } token)
+            {
+                continue;
+            }
+
+            if (best is null || (token.ExpiresAtMs ?? long.MinValue) > (best.Value.Token.ExpiresAtMs ?? long.MinValue))
+            {
+                best = (token, region);
+            }
+        }
+
+        return best;
+    }
+
+    private static QuotaToken? ReadMCodeToken(string path)
+    {
+        var bytes = ReadFile(path);
+        if (bytes is null)
+        {
+            return null;
+        }
+
+        try
+        {
+            using var doc = VendorValue.ParseObject(bytes);
+            if (doc is null || VendorValue.Object(VendorValue.Get(doc.RootElement, "records")) is not { } records)
+            {
+                return null;
+            }
+
+            QuotaToken? best = null;
+            foreach (var prop in records.EnumerateObject())
+            {
+                if (prop.Value.ValueKind != JsonValueKind.Object)
+                {
+                    continue;
+                }
+
+                var access = VendorValue.String(VendorValue.Get(prop.Value, "accessToken"))?.Trim();
+                if (string.IsNullOrEmpty(access))
+                {
+                    continue;
+                }
+
+                long? expires = VendorValue.Number(VendorValue.Get(prop.Value, "expiresAtMs")) is { } raw
+                    ? VendorValue.Truncated(raw)
+                    : null;
+                var candidate = new QuotaToken(access, expires);
+                if (best is null || (candidate.ExpiresAtMs ?? long.MinValue) > (best.ExpiresAtMs ?? long.MinValue))
+                {
+                    best = candidate;
+                }
+            }
+
+            return best;
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(bytes);
+        }
+    }
+
     /// <summary>A top-level string member and a numeric expiry, everything else skipped.</summary>
     private static QuotaToken? Token(string path, ReadOnlySpan<byte> valueName, ReadOnlySpan<byte> expiryName, Func<double, long> toMs)
     {

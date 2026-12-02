@@ -131,6 +131,6 @@ public sealed class QuotaSwitchRowsTests
     {
         var quota = QuotaSettings.Default;
         var on = QuotaRoutes.All.Where(r => QuotaSwitchRows.StoredOn(r, quota)).ToHashSet();
-        Assert.Equal(new HashSet<QuotaRoute> { QuotaRoute.GrokBuild, QuotaRoute.Devin, QuotaRoute.Antigravity, QuotaRoute.Kimi, QuotaRoute.Gemini, QuotaRoute.Droid }, on);
+        Assert.Equal(new HashSet<QuotaRoute> { QuotaRoute.GrokBuild, QuotaRoute.Devin, QuotaRoute.Antigravity, QuotaRoute.Kimi, QuotaRoute.Gemini, QuotaRoute.Droid, QuotaRoute.MCode }, on);
     }
 }

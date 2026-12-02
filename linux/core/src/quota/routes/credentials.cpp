@@ -52,6 +52,20 @@ std::optional<Token> geminiToken(std::string_view text) {
     return tokenOf(root, {"access_token"}, expires);
 }
 
+std::optional<Token> mcodeToken(std::string_view text) {
+    json::Document doc;
+    if (!doc.parse(text) || !doc.root().isObject()) return std::nullopt;
+    const auto records = doc.root()["records"];
+    if (!records.isObject()) return std::nullopt;
+    for (const auto& [key, entry] : records.members()) {
+        if (!entry.isObject()) continue;
+        std::optional<std::int64_t> expires;
+        if (const auto at = vendors::number(entry["expiresAtMs"])) expires = vendors::truncated(*at);
+        if (auto token = tokenOf(entry, {"accessToken"}, expires)) return token;
+    }
+    return std::nullopt;
+}
+
 std::string grokCredentialFile(const VendorEnvironment& env) {
     return fsx::join(env.folder("GROK_HOME").value_or(env.inHome(".grok")), "auth.json");
 }
@@ -73,6 +87,28 @@ std::string geminiCredentialFile(const VendorEnvironment& env) {
 }
 
 std::string droidEnvFile(const VendorEnvironment& env) { return env.inHome(".factory/.env"); }
+
+std::optional<std::pair<std::string, requests::MCodeRegion>> mcodeCredentialFile(const VendorEnvironment& env) {
+    std::string dataDir = env.inHome(".minimax");
+    for (const char* name : {"MINIMAX_DATA_DIR", "MAVIS_DATA_DIR"}) {
+        if (auto overridden = env.folder(name)) {
+            dataDir = *overridden;
+            break;
+        }
+    }
+    std::optional<std::pair<std::string, requests::MCodeRegion>> best;
+    std::int64_t bestWrite = -1;
+    for (const auto region : {requests::MCodeRegion::Cn, requests::MCodeRegion::En}) {
+        const auto file = fsx::join(dataDir, "auth/prod/" + std::string(requests::mcodeRegionId(region)) + "/mcode-public/auth.json");
+        if (const auto info = env.fs().stat(file); info && info->regular) {
+            if (!best || info->writeNs > bestWrite) {
+                best = {file, region};
+                bestWrite = info->writeNs;
+            }
+        }
+    }
+    return best;
+}
 
 std::optional<Token> readToken(Files& files, const std::string& path, std::optional<Token> (*parse)(std::string_view)) {
     auto text = files.read(path, kCredentialFileBytes);

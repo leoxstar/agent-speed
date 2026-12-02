@@ -54,6 +54,9 @@ internal sealed partial record SourceLocations
     /// <summary>OpenBitFun's roots in list order (METRICS 4.21): the automatic ledger and home, then the user locations, each once.</summary>
     public IReadOnlyList<OpenBitFun.OpenBitFunRoot> OpenBitFunRoots { get; init; } = [];
 
+    /// <summary>MiniMax Code's roots in list order (METRICS 4.22): the automatic database and the user locations, each once.</summary>
+    public IReadOnlyList<MCode.MCodeRoot> MCodeRoots { get; init; } = [];
+
     /// <summary>Gemini CLI's <c>settings.json</c> for each of its roots (EXECUTION-MODES); a root missing here takes the default rule.</summary>
     public IReadOnlyDictionary<string, string> GeminiSettings { get; init; } = NoSettings;
 
@@ -92,6 +95,7 @@ internal sealed partial record SourceLocations
         Add("devin", DevinRoots.Select(root => (root.IsDatabase ? "=" : "+") + root.Path));
         Add("qoder", QoderRoots.Select(root => (root.IsDatabase ? "=" : "+") + root.Path));
         Add("openbitfun", OpenBitFunRoots.Select(root => (int)root.Kind + root.Path));
+        Add("mcode", MCodeRoots.Select(root => (root.IsDatabase ? "=" : "+") + root.Path));
         text.Append(OmpAutomatic).Append(PiAutomatic).Append(OpenClawAutomatic).Append(CodexAutomatic);
         return text.ToString();
     }
@@ -175,6 +179,28 @@ internal sealed partial record SourceLocations
                 {
                     roots.Add(root);
                 }
+            }
+        }
+
+        return roots;
+    }
+
+    /// <summary>
+    /// MiniMax Code's roots (METRICS 2, 4.22): the automatic entry's database and every user location (a folder or database
+    /// looked up at every rediscovery), each once.
+    /// </summary>
+    private static List<MCode.MCodeRoot> MCodeRootsOf(MonitorConfiguration configuration)
+    {
+        var roots = new List<MCode.MCodeRoot>();
+        foreach (var entry in configuration.ListOf(LocationFolder.MCode))
+        {
+            var root = entry.Path is { } user
+                ? MCode.MCodeRoot.Location(LocationPaths.Normalized(user))
+                : MCode.MCodeRoot.Database(LocationPaths.Normalized(LocationRoots.Automatic(LocationFolder.MCode)[0]));
+            if (root.Path.Length > 0
+                && !roots.Exists(known => known.IsDatabase == root.IsDatabase && LocationPaths.Comparer.Equals(known.Path, root.Path)))
+            {
+                roots.Add(root);
             }
         }
 

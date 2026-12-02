@@ -40,6 +40,7 @@ std::string VendorService::hostOf(VendorRoute route, const VendorInputs& in) con
         case VendorRoute::Zcode: return std::string(requests::zaiHost(in.zcodeRegion));
         case VendorRoute::Qoder: return std::string(requests::hosts::kQoder);
         case VendorRoute::WorkBuddy: return std::string(requests::hosts::kWorkBuddy);
+        case VendorRoute::MCode: return std::string(requests::hosts::kMCodeOpenCn);
     }
     return {};
 }
@@ -59,6 +60,7 @@ bool VendorService::gate(VendorRoute route, const VendorInputs& in, const Creden
         st.reading.snapshot.reset();
         st.reading.status.reset();
         st.geminiProject.reset();
+        st.mcodeGroup.reset();
     }
     st.account = credential.account;
     const std::string where = host ? *host : hostOf(route, in);
@@ -102,7 +104,8 @@ void VendorService::plan(VendorRoute route, const VendorInputs& in) {
     switch (route) {
         case VendorRoute::GrokBuildLive:
         case VendorRoute::Kimi:
-        case VendorRoute::Gemini: planFileToken(route, in); break;
+        case VendorRoute::Gemini:
+        case VendorRoute::MCode: planFileToken(route, in); break;
         case VendorRoute::Droid: planDroid(in); break;
         case VendorRoute::Zcode: planZcode(in); break;
         case VendorRoute::Antigravity: planAntigravity(in); break;
@@ -121,6 +124,8 @@ void VendorService::planFileToken(VendorRoute route, const VendorInputs& in) {
     std::optional<std::string> path;
     std::optional<Token> (*parse)(std::string_view) = nullptr;
     std::int64_t margin = 0;
+    requests::MCodeRegion mcodeRegion = requests::MCodeRegion::Cn;
+    std::optional<std::string> hostOverride;
     switch (route) {
         case VendorRoute::GrokBuildLive:
             path = grokCredentialFile(env_);
@@ -130,6 +135,14 @@ void VendorService::planFileToken(VendorRoute route, const VendorInputs& in) {
         case VendorRoute::Kimi:
             path = kimiCredentialFile(env_);
             parse = kimiToken;
+            break;
+        case VendorRoute::MCode:
+            if (auto found = mcodeCredentialFile(env_)) {
+                path = found->first;
+                mcodeRegion = found->second;
+                hostOverride = std::string(requests::mcodeOpenHost(mcodeRegion));
+            }
+            parse = mcodeToken;
             break;
         default:
             path = geminiCredentialFile(env_);
@@ -167,7 +180,7 @@ void VendorService::planFileToken(VendorRoute route, const VendorInputs& in) {
     }
     st.reading.signedIn = true;
     const CredentialId credential{*st.probe->account, st.probe->version()};
-    if (!gate(route, in, credential, st)) return;
+    if (!gate(route, in, credential, st, hostOverride)) return;
     if (!token) {
         token = readToken(files, *path, parse);
         if (!token || !headerSafe(token->value.value()) || token->value.fingerprint() != credential.account) {
@@ -180,13 +193,17 @@ void VendorService::planFileToken(VendorRoute route, const VendorInputs& in) {
     base.generation = generations_[route];
     base.credential = credential;
     base.startedMs = in.nowMs;
-    base.host = hostOf(route, in);
+    base.host = hostOverride.value_or(hostOf(route, in));
     st.inFlight = true;
     const fetch::Context context{&transport_, inbox_};
     if (route == VendorRoute::Gemini) {
         std::optional<std::optional<std::string>> known;
         if (st.geminiProject && st.geminiProject->first == credential.account) known = st.geminiProject->second;
         fetch::gemini(context, std::move(base), token->value.value(), std::move(known));
+    } else if (route == VendorRoute::MCode) {
+        std::optional<std::string> known;
+        if (st.mcodeGroup && st.mcodeGroup->first == credential.account) known = st.mcodeGroup->second;
+        fetch::mcode(context, std::move(base), token->value.value(), mcodeRegion, std::move(known));
     } else if (route == VendorRoute::Kimi) {
         fetch::single(context, std::move(base), requests::kimiUsages(token->value.value()),
                       [](const json::Value& body, std::int64_t) { return std::optional(vendors::kimiWindows(body)); });

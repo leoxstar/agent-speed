@@ -16,6 +16,7 @@
 #include "agentspeed/host_subset.hpp"
 #include "agentspeed/locations.hpp"
 #include "agentspeed/actions.hpp"
+#include "agentspeed/mcode_source.hpp"
 #include "agentspeed/mode_context.hpp"
 #include "agentspeed/openbitfun_source.hpp"
 #include "agentspeed/qoder_source.hpp"
@@ -246,6 +247,12 @@ private:
     bool refreshOpenBitFun(bool discover, std::int64_t nowMs, std::int64_t todayStartMs);
     bool applyOpenBitFun(const openbitfun::Update& update);
     std::pair<std::string, bool> openBitFunStatus() const;
+    // MiniMax Code (monitor_mcode.cpp).
+    void initMCode();
+    void seedMCode(std::int64_t todayStartMs);
+    bool refreshMCode(bool discover, std::int64_t todayStartMs);
+    bool applyMCode(const mcode::Update& update, bool seeded);
+    std::pair<std::string, bool> mcodeStatus() const;
     void upsert(const ParsedResponse& response, bool completion, bool seeded);
     std::pair<std::string, bool> sourceStatus(SourceKind kind) const;
 
@@ -278,6 +285,8 @@ private:
     std::unique_ptr<qoder::Source> qoder_;
     std::map<std::string, qoder::Agent> qoderPushed_;
     std::unique_ptr<openbitfun::Source> openBitFun_;
+    std::unique_ptr<mcode::Source> mcode_;
+    std::map<std::string, mcode::Agent> mcodePushed_;
     std::shared_ptr<const TimeZone> zone_;
     std::map<std::string, std::uint64_t> openClawPushed_, hermesPushed_;
     std::map<std::string, std::unique_ptr<work::ActionReader>> windowActions_;
@@ -304,7 +313,7 @@ private:
     void scoreAgents(Snapshot& snap, const std::vector<engine::Response>& recent, const std::vector<engine::Agent>& agents,
                      std::int64_t nowMs);
     bool openCodeSeeded_ = false, zcodeSeeded_ = false, openClawSeeded_ = false, hermesSeeded_ = false, devinSeeded_ = false,
-         qoderSeeded_ = false, openBitFunSeeded_ = false;
+         qoderSeeded_ = false, openBitFunSeeded_ = false, mcodeSeeded_ = false;
     const std::int64_t epoch_;
     std::shared_ptr<const report::Counters> reportCounters_ = std::make_shared<report::Counters>();
     std::uint64_t reportCountersVersion_ = 0;

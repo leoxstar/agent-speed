@@ -47,6 +47,8 @@ public sealed record QuotaSettings
 
     public bool WorkBuddy { get; init; }
 
+    public bool MCode { get; init; } = true;
+
     /// <summary>The source's quota switch alone, whatever its source toggle; sources without a quota reader are off.</summary>
     public bool IsOn(SourceKind source) => source switch
     {
@@ -62,6 +64,7 @@ public sealed record QuotaSettings
         SourceKind.ZCode => Zcode,
         SourceKind.Qoder or SourceKind.QoderCli => Qoder,
         SourceKind.WorkBuddy => WorkBuddy,
+        SourceKind.MCode => MCode,
         _ => false,
     };
 
@@ -84,6 +87,8 @@ public sealed record QuotaSettings
         QuotaRoute.Droid => this with { Droid = on },
         QuotaRoute.Zcode => this with { Zcode = on },
         QuotaRoute.Qoder => this with { Qoder = on },
+        QuotaRoute.WorkBuddy => this with { WorkBuddy = on },
+        QuotaRoute.MCode => this with { MCode = on },
         _ => this with { WorkBuddy = on },
     };
 
@@ -92,6 +97,6 @@ public sealed record QuotaSettings
     [
         .. Enum.GetValues<SourceKind>().Where(s => s is SourceKind.Codex or SourceKind.ClaudeCode or SourceKind.ClaudeDesktop or SourceKind.GrokBuild
             or SourceKind.Devin or SourceKind.Antigravity or SourceKind.Kimi or SourceKind.Gemini or SourceKind.Droid or SourceKind.ZCode
-            or SourceKind.Qoder or SourceKind.QoderCli or SourceKind.WorkBuddy),
+            or SourceKind.Qoder or SourceKind.QoderCli or SourceKind.WorkBuddy or SourceKind.MCode),
     ];
 }

@@ -180,11 +180,37 @@ public sealed class QuotaVendorFixtureTests
     }
 
     [Fact]
+    public void MCodeQuotaAndMatrixSigning()
+    {
+        var userInfo = Case("mcodeUserInfo");
+        Assert.Equal(userInfo.GetProperty("expected").GetString(), MCodeQuota.UserId(userInfo.GetProperty("body")));
+
+        var extra = Case("mcodeExtra");
+        var billing = MCodeQuota.Billing(extra.GetProperty("body"));
+        Assert.NotNull(billing);
+        Assert.Equal(extra.GetProperty("expected").GetProperty("hasTokenPlan").GetBoolean(), billing!.Value.HasTokenPlan);
+        Assert.Equal(extra.GetProperty("expected").GetProperty("opGroupId").GetString(), billing.Value.OpGroupId);
+
+        AssertWindows(Case("mcode").GetProperty("expected"), MCodeQuota.Windows(Case("mcode").GetProperty("body")));
+        AssertWindows(Case("mcodeCounts").GetProperty("expected"), MCodeQuota.Windows(Case("mcodeCounts").GetProperty("body")));
+        AssertWindows(Case("mcodeUnlimited").GetProperty("expected"), MCodeQuota.Windows(Case("mcodeUnlimited").GetProperty("body")));
+        Assert.Null(MCodeQuota.Windows(Case("mcodeFailure").GetProperty("body")));
+
+        var sigCase = Case("mcodeSign");
+        var sig = MCodeQuota.Sign(sigCase.GetProperty("pathAndQuery").GetString()!, sigCase.GetProperty("body").GetString()!,
+            sigCase.GetProperty("unixMs").GetInt64());
+        Assert.Equal(sigCase.GetProperty("expected").GetProperty("timestamp").GetString(), sig.Timestamp);
+        Assert.Equal(sigCase.GetProperty("expected").GetProperty("sig").GetString(), sig.Sig);
+        Assert.Equal(sigCase.GetProperty("expected").GetProperty("yy").GetString(), sig.Yy);
+    }
+
+    [Fact]
     public void EveryVendorCaseIsCovered()
     {
         string[] covered = ["grokLog", "grokApi", "grokUnknown", "devin", "antigravity", "antigravityStatus", "antigravityServers", "antigravityCli",
             "agyVersions", "kimiCurrent", "kimiLegacy",
             "geminiProject", "gemini", "droidEnv", "droid", "zcode", "zcodeFailure", "qoder", "qoderPercent", "workbuddy",
+            "mcodeUserInfo", "mcodeExtra", "mcode", "mcodeCounts", "mcodeUnlimited", "mcodeFailure", "mcodeSign",
             "userAgent", "cookies", "cookieHeader"];
         Assert.Equal(covered.Order(StringComparer.Ordinal), Vendors.EnumerateObject().Select(p => p.Name).Order(StringComparer.Ordinal));
     }

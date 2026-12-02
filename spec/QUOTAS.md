@@ -466,7 +466,7 @@ Sources with no quota to show:
 | --- | --- | --- |
 | Local file | Grok Build (log), Devin | on |
 | Loopback server, else the agent's own usage report (9.4) | Antigravity | on |
-| Vendor API with the agent's own sign-in | Kimi Code, Gemini CLI, Factory Droid (its API key), Grok Build (live) | on; Grok Build live off |
+| Vendor API with the agent's own sign-in | Kimi Code, Gemini CLI, Factory Droid (its API key), Grok Build (live), MiniMax Code | on; Grok Build live off |
 | Vendor API with a key the user enters | ZCode | off until a key is saved |
 | Vendor website with the browser's session | Qoder IDE and Qoder CLI, WorkBuddy and WorkBuddy AI | off; turning it on asks first (9.10) |
 
@@ -804,6 +804,38 @@ A refusal leaves the browser out.
   format (big-endian page table, little-endian records).
 - **Hosts**: `host_key` equal to the site or ending in `.<site>`. The `Cookie` header joins every such `name=value`
   that has not expired, in database order.
+
+### 9.11 MiniMax Code
+
+MiniMax Code (`mcode`) stores its OAuth sign-in on disk and queries MiniMax's Coding Plan quota API (`spec/research/mcode.md`).
+- **Credential**: `<dataDir>/auth/prod/<region>/mcode-public/auth.json` (`<dataDir>` = `$MINIMAX_DATA_DIR`, else
+  `$MAVIS_DATA_DIR`, else `~/.minimax`; `<region>` tried in `cn`, `en`). The first record with a non-empty `accessToken`
+  (when both regions exist, the one with the newest `expiresAtMs`) gives `{accessToken, expiresAtMs, region}`.
+  `refreshToken` is never read and never refreshed.
+- **Hosts**:
+  - `cn`: agent host `https://agent.minimaxi.com`, open-platform host `https://www.minimaxi.com`
+  - `en`: agent host `https://agent.minimax.io`, open-platform host `https://platform.minimax.io`
+- **Requests** (`Authorization: Bearer <accessToken>`):
+  1. When the current token's `op_group_id` is not yet cached (kept in memory for the token's lifetime, like Gemini
+     CLI's project in 9.6):
+     - `GET <agentHost>/v1/api/user/info?<matrixQuery>` → `data.userInfo.realUserID` (else `real_user_id`).
+     - `POST <agentHost>/matrix/api/v1/user/get_user_extra_info?<matrixQuery>` with body `{}` → first entry of
+       `data.workspaces` with `workspace_type == 0` gives `op_group_id` and `has_token_plan`. If `has_token_plan == false`,
+       the account has no Coding Plan (empty windows).
+     - Both requests carry `Accept: application/json`, `Content-Type: application/json`, `User-Agent: MiniMaxCode`,
+       `x-timestamp: <unixSeconds>`, `x-signature: md5("<unixSeconds>I*7Cf%WZ#S&%1RlZJ&C2<body>")`, and
+       `yy: md5("<encodeURIComponent(pathAndQuery)>_<bodyOrEmptyObj><md5(unixMs)>ooui")`.
+  2. `GET <openPlatformHost>/v1/api/openplatform/coding_plan/remains?business=Agent&device_platform=mcode` with
+     `Accept: application/json`, `Authorization: Bearer <accessToken>`, `X-Group-Id: <opGroupId>`, and the standard
+     `AgentSpeed` `User-Agent`.
+- **Response**:
+  - `base_resp.status_code` must be `0` when numeric.
+  - `model_remains[0]`:
+    - `current_interval_*` with `end_time` → `fiveHour` (skipped when `current_interval_status == 3`, unlimited).
+    - `current_weekly_*` with `weekly_end_time` → `sevenDay` (skipped when `current_weekly_status == 3`, unlimited).
+    - Remaining percent is `<prefix>_remaining_percent`, else `<prefix>_usage_count / <prefix>_total_count × 100` when
+      total > 0. `usedPercent = 100 − clamp(remaining, 0, 100)`. Reset times are epoch ms (> 0).
+- **Runs**: an `mcode` agent process (METRICS 10.5).
 
 ## 10. Estimates
 

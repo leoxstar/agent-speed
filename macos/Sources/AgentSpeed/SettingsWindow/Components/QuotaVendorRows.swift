@@ -49,6 +49,9 @@ struct QuotaVendorSwitches: View {
         case .droid:
             QuotaRouteRow(route: .droid, model: model, title: "settings.quota.droid", hint: "settings.quota.droid.hint",
                           isOn: Binding(get: { settings.quotaDroid }, set: { settings.quotaDroid = $0 }))
+        case .mcode:
+            QuotaRouteRow(route: .mcode, model: model, title: "settings.quota.mcode", hint: "settings.quota.mcode.hint",
+                          isOn: Binding(get: { settings.quotaMcode }, set: { settings.quotaMcode = $0 }))
         case .zcode:
             ZcodeQuotaRows(model: model)
         case .qoder:

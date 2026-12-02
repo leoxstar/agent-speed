@@ -233,6 +233,12 @@ public sealed class LiveMonitor : IDisposable
     public static IReadOnlyList<string> DefaultOpenBitFunRoots =>
         [OpenBitFun.OpenBitFunPaths.UserFolderOf(DefaultOpenBitFunLedger), DefaultOpenBitFunHome];
 
+    /// <summary>MiniMax Code's database: <c>%MINIMAX_DATA_DIR%</c>, else <c>%MAVIS_DATA_DIR%</c>, else <c>~/.minimax</c>, then <c>v2/sqlite/runtime-state.sqlite</c> (METRICS 2, 4.22).</summary>
+    public static string DefaultMCodeDatabase => MCode.MCodePaths.AutomaticDatabase();
+
+    /// <summary>The data folder the automatic MiniMax Code entry names in Settings (DESIGN 5).</summary>
+    public static string DefaultMCodeRoot => MCode.MCodePaths.AutomaticDataDir();
+
     /// <summary>Every automatic OpenClaw state folder: the override alone, else <c>.openclaw</c> and its profiles.</summary>
     public static IReadOnlyList<string> DefaultOpenClawRoots => OpenClaw.OpenClawPaths.AutomaticStateFolders();
 

@@ -36,6 +36,8 @@ public enum SourceKind: String, CaseIterable, Codable, Sendable, Identifiable {
     case codebuddyCode
     /// OpenBitFun (desktop app and `openbitfun`): its usage ledger, timed by its session folders.
     case openbitfun
+    /// MiniMax Code (`mcode` and `@minimax-ai/code-acp`): its `runtime-state.sqlite` database.
+    case mcode
 
     public var id: String { rawValue }
 }
@@ -456,6 +458,7 @@ public struct MonitorConfiguration: Equatable, Sendable {
     var qoderAutomaticRoots: [QoderRoot]?
     /// Tests: OpenBitFun's automatic roots (its ledger and its home), instead of the process's own.
     var openbitfunAutomaticRoots: [OpenBitFunRoot]?
+    var mcodeAutomaticRoots: [MCodeRoot]?
 
     /// `locations`, with each named URL as that source's only user location (`[path]`, no automatic entry): the
     /// one-folder form tests and the probe use.
@@ -482,7 +485,8 @@ public struct MonitorConfiguration: Equatable, Sendable {
         qoderRoot: URL? = nil,
         qoderCliRoot: URL? = nil,
         codebuddyCodeRoot: URL? = nil,
-        openbitfunRoot: URL? = nil
+        openbitfunRoot: URL? = nil,
+        mcodeRoot: URL? = nil
     ) {
         self.enabledSources = enabledSources
         self.locations = locations
@@ -491,7 +495,7 @@ public struct MonitorConfiguration: Equatable, Sendable {
             (.omp, ompRoot), (.antigravity, antigravityRoot), (.workbuddy, workbuddyRoot), (.workbuddyAi, workbuddyAiRoot),
             (.zcode, zcodeRoot), (.kimi, kimiRoot), (.grokBuild, grokBuildRoot), (.pi, piRoot), (.openclaw, openclawRoot),
             (.hermes, hermesRoot), (.droid, droidRoot), (.devin, devinRoot), (.qoder, qoderRoot), (.qoderCli, qoderCliRoot),
-            (.codebuddyCode, codebuddyCodeRoot), (.openbitfun, openbitfunRoot),
+            (.codebuddyCode, codebuddyCodeRoot), (.openbitfun, openbitfunRoot), (.mcode, mcodeRoot),
         ]
         for case let (folder, url?) in single { self.locations[folder] = [.path(url.path)] }
     }

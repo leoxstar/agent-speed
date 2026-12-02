@@ -159,6 +159,7 @@ internal static class QuotaDemo
             [QuotaRoute.Zcode] = QuotaRouteStatus.Ok(now - 3 * Minute),
             [QuotaRoute.Qoder] = QuotaRouteStatus.Of(QuotaStatusKind.BrowserLocked),
             [QuotaRoute.WorkBuddy] = QuotaRouteStatus.Of(QuotaStatusKind.NoBrowser),
+            [QuotaRoute.MCode] = QuotaRouteStatus.Ok(now - 4 * Minute),
         }),
     };
 

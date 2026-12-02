@@ -39,6 +39,7 @@ SourceKind sourceOf(RootFamily family) {
         case RootFamily::QoderCli: return SourceKind::QoderCli;
         case RootFamily::CodeBuddyCode: return SourceKind::CodeBuddyCode;
         case RootFamily::OpenBitFun: return SourceKind::OpenBitFun;
+        case RootFamily::MCode: return SourceKind::MCode;
     }
     return SourceKind::Codex;
 }
@@ -150,6 +151,7 @@ std::vector<std::string> automaticRoots(RootFamily list, const LocationLists& li
             const auto a = openbitfun::automatic(environment, home);
             return {paths::normalizeRoot(a.ledger), paths::normalizeRoot(a.home)};
         }
+        case RootFamily::MCode: return {paths::normalizeRoot(mcode::automaticDatabase(environment, home))};
         default: return {main};
     }
 }
@@ -164,6 +166,7 @@ AutomaticKeys automaticKeys(RootFamily list, const LocationLists& lists, const E
         if (list == RootFamily::OpenClaw) named = locationKey(root, list);
         auto key = list == RootFamily::Devin   ? devin::Root::database(root).locationKey()
                    : list == RootFamily::Qoder ? qoder::Root::database(root).locationKey()
+                   : list == RootFamily::MCode ? mcode::Root::database(root).locationKey()
                                                : resolvedPath(named);
         if (seen.insert(key).second) out.keys.push_back(std::move(key));
     }
@@ -261,6 +264,14 @@ SourceLocations SourceLocations::resolve(const LocationLists& lists, const Envir
         addOpenBitFun(openbitfun::Root::home(paths::normalizeRoot(a.home)));
     }
 
+    for (const auto& entry : lists[RootFamily::MCode]) {
+        auto root = entry.automatic ? mcode::Root::database(paths::normalizeRoot(mcode::automaticDatabase(environment, home)))
+                                    : mcode::Root::location(paths::normalizeRoot(entry.path));
+        if (!root.path.empty() && std::find(l.mcodeRoots.begin(), l.mcodeRoots.end(), root) == l.mcodeRoots.end()) {
+            l.mcodeRoots.push_back(std::move(root));
+        }
+    }
+
     for (const auto& entry : lists[RootFamily::Gemini]) {
         const auto roots = entry.automatic ? automaticRoots(RootFamily::Gemini, lists, environment, home) : std::vector<std::string>{entry.path};
         const auto file = entry.automatic ? paths::geminiSettingsOf(roots, environment, home) : geminiSettingsBeside(entry.path);
@@ -326,7 +337,7 @@ bool SourceLocations::readsSame(const SourceLocations& other) const {
     return fileRoots() == other.fileRoots() && geminiSettings == other.geminiSettings && openCodeRoots == other.openCodeRoots &&
            zcodeRoots == other.zcodeRoots && openClawRoots == other.openClawRoots && openClawUserRoots == other.openClawUserRoots &&
            hermesRoots == other.hermesRoots && devinRoots == other.devinRoots && qoderRoots == other.qoderRoots &&
-           openBitFunRoots == other.openBitFunRoots &&
+           openBitFunRoots == other.openBitFunRoots && mcodeRoots == other.mcodeRoots &&
            codexAutomatic == other.codexAutomatic && ompAutomatic == other.ompAutomatic &&
            piAutomatic == other.piAutomatic && openClawAutomatic == other.openClawAutomatic;
 }

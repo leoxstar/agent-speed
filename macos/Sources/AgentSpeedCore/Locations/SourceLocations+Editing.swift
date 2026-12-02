@@ -79,6 +79,7 @@ extension SourceLocations {
         if folder == .devin { return DevinRoot.location(path).locationKey }
         if folder == .qoder { return QoderRoot.location(path).locationKey }
         if folder == .openbitfun { return OpenBitFunRoot.location(path).locationKey }
+        if folder == .mcode { return MCodeRoot.location(path).locationKey }
         return LocationPaths.resolved(namedRoot(path, folder: folder))
     }
 
@@ -110,6 +111,8 @@ extension SourceLocations {
             case .qoder: roots = (configuration.qoderAutomaticRoots ?? TranscriptLocations.defaultQoderRoots).map(\.locationKey)
             case .openbitfun:
                 roots = (configuration.openbitfunAutomaticRoots ?? TranscriptLocations.defaultOpenbitfunRoots).map(\.locationKey)
+            case .mcode:
+                roots = (configuration.mcodeAutomaticRoots ?? TranscriptLocations.defaultMCodeRoots).map(\.locationKey)
             default: roots = []
             }
         }

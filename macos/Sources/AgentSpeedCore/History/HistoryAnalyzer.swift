@@ -29,6 +29,7 @@ final class HistoryAnalyzer {
     static let devinFamily = "devin"
     static let qoderFamily = "qoder"
     static let openbitfunFamily = "openbitfun"
+    static let mcodeFamily = "mcode"
     static let maxWorkers = 4
 
     struct Options: Sendable {
@@ -99,6 +100,8 @@ final class HistoryAnalyzer {
     private let qoderPlanner = QoderHistoryPlanner()
     /// OpenBitFun's ledgers and sessions as last read by this analyser (METRICS 4.21 *History*).
     private let openbitfunPlanner = OpenBitFunHistoryPlanner()
+    /// MiniMax Code's databases as last read by this analyser (METRICS 4.22 *History*).
+    private let mcodePlanner = MCodeHistoryPlanner()
     /// Bumped whenever performance records are written.
     private(set) var perfVersion = 0
     /// Every file's share of the quota estimate's ledger (QUOTAS 10.3), by path, with the version it was made with.
@@ -224,6 +227,7 @@ final class HistoryAnalyzer {
         var devin: [(entry: DevinHistoryEntry, previous: HistoryDatabase.Entry?)] = []
         var qoder: [(entry: DevinHistoryEntry, previous: HistoryDatabase.Entry?)] = []
         var openbitfun: [(entry: OpenBitFunHistoryEntry, previous: HistoryDatabase.Entry?)] = []
+        var mcode: [(entry: DevinHistoryEntry, previous: HistoryDatabase.Entry?)] = []
 
         var openclawWindows: Int { openclaw.reduce(0) { $0 + $1.windows.count } }
 
@@ -306,6 +310,17 @@ final class HistoryAnalyzer {
             }
             plan.discovered += openbitfunPlanner.discovered
             plan.openbitfun = planned.map { ($0, entries[$0.key]) }
+        }
+        if configuration.readsMCode {
+            let version = options.analysisVersion
+            let reprices = repricing && entries.values.contains { $0.family == Self.mcodeFamily && $0.hasUnpriced }
+            let planned = mcodePlanner.plan(roots: configuration.resolvedMCodeRoots) { key, size, modified in
+                guard let previous = entries[key], !zoneChanged, !reprices else { return false }
+                return previous.family == Self.mcodeFamily && previous.version == version && previous.size == size
+                    && previous.modified == modified
+            }
+            plan.discovered += mcodePlanner.discovered
+            plan.mcode = planned.map { ($0, entries[$0.key]) }
         }
         return plan
     }
@@ -541,13 +556,14 @@ final class HistoryAnalyzer {
         report.filesDiscovered = plan.discovered
         let sessions = plan.opencode.flatMap(\.sessions)
         var state = Progress(filesTotal: plan.files.count + sessions.count + plan.zcode.count + plan.openclawWindows
-                                + plan.hermes.count + plan.devin.count + plan.qoder.count + plan.openbitfun.count,
+                                + plan.hermes.count + plan.devin.count + plan.qoder.count + plan.openbitfun.count
+                                + plan.mcode.count,
                              bytesTotal: plan.bytes)
         progress(state)
         func elapsedMs() -> Double { Double(DispatchTime.now().uptimeNanoseconds - started) / 1_000_000 }
 
         if plan.files.isEmpty && sessions.isEmpty && plan.zcode.isEmpty && plan.openclaw.isEmpty && plan.hermes.isEmpty
-            && plan.devin.isEmpty && plan.qoder.isEmpty && plan.openbitfun.isEmpty {
+            && plan.devin.isEmpty && plan.qoder.isEmpty && plan.openbitfun.isEmpty && plan.mcode.isEmpty {
             try finish(plan: plan, zone: zone, priceVersion: priceVersion)
             report.durationMs = elapsedMs()
             return report
@@ -557,7 +573,7 @@ final class HistoryAnalyzer {
         let replaced = Set(plan.files.compactMap(\.previous?.id) + sessions.compactMap(\.previous?.id) + plan.zcode.compactMap(\.previous?.id)
             + plan.openclaw.flatMap { $0.windows.compactMap(\.previous?.id) } + plan.hermes.compactMap(\.previous?.id)
             + plan.devin.compactMap(\.previous?.id) + plan.qoder.compactMap(\.previous?.id)
-            + plan.openbitfun.compactMap(\.previous?.id))
+            + plan.openbitfun.compactMap(\.previous?.id) + plan.mcode.compactMap(\.previous?.id))
         try database.loadKeys(excluding: replaced, into: &deduper)
         var labeler = DayLabeler(timeZone: options.timeZone)
         var pending: [(path: String, entry: HistoryDatabase.Entry, keys: [UInt64])] = []
@@ -809,8 +825,10 @@ final class HistoryAnalyzer {
             }
         }
 
-        // Devin and Qoder IDE: one entry per session of a database (METRICS 4.17, 4.18).
-        for (source, family, sessions) in [(SourceKind.devin, Self.devinFamily, plan.devin), (.qoder, Self.qoderFamily, plan.qoder)]
+        // Devin, Qoder IDE and MiniMax Code: one entry per session of a database (METRICS 4.17, 4.18, 4.22).
+        for (source, family, sessions) in [(SourceKind.devin, Self.devinFamily, plan.devin),
+                                           (.qoder, Self.qoderFamily, plan.qoder),
+                                           (.mcode, Self.mcodeFamily, plan.mcode)]
         where !report.cancelled {
             for (planned, previous) in sessions {
                 if isCancelled() { report.cancelled = true; break }

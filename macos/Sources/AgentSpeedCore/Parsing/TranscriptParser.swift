@@ -46,7 +46,7 @@ enum TranscriptFamily: String, CaseIterable, Sendable {
         case .droid: self = .droid
         case .qoderCli: self = .qoderCli
         case .codebuddyCode: self = .codebuddyCode
-        case .opencode, .zcode, .openclaw, .hermes, .devin, .qoder, .openbitfun: return nil
+        case .opencode, .zcode, .openclaw, .hermes, .devin, .qoder, .openbitfun, .mcode: return nil
         }
     }
 

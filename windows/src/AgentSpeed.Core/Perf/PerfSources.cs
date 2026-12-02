@@ -10,7 +10,8 @@ public static class PerfSources
     /// </summary>
     public static bool RecordsLatency(SourceKind source) =>
         source is SourceKind.Codex or SourceKind.ClaudeCode or SourceKind.ClaudeDesktop or SourceKind.Devin
-            or SourceKind.WorkBuddy or SourceKind.WorkBuddyAi or SourceKind.CodeBuddyCode or SourceKind.OpenBitFun;
+            or SourceKind.WorkBuddy or SourceKind.WorkBuddyAi or SourceKind.CodeBuddyCode or SourceKind.OpenBitFun
+            or SourceKind.MCode;
 
     /// <summary>The sources whose tool calls are actions (METRICS 6.10).</summary>
     public static bool RecordsActions(SourceKind source) =>

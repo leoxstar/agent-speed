@@ -181,6 +181,33 @@ TEST(QuotaVendorFixtures, QoderAndWorkBuddy) {
     quota2_test::expectWindows(*windows, vendorCase("workbuddy")["expected"]);
 }
 
+TEST(QuotaVendorFixtures, MCodeQuotaAndMatrixSigning) {
+    const Body userInfo(vendorCase("mcodeUserInfo")["body"]);
+    EXPECT_EQ(vendors::mcodeUserId(userInfo.root()), *vendorCase("mcodeUserInfo")["expected"].string());
+
+    const Body extra(vendorCase("mcodeExtra")["body"]);
+    const auto billing = vendors::mcodeBilling(extra.root());
+    ASSERT_TRUE(billing.has_value());
+    EXPECT_EQ(billing->hasTokenPlan, vendorCase("mcodeExtra")["expected"]["hasTokenPlan"].isTrue());
+    EXPECT_EQ(billing->opGroupId, *vendorCase("mcodeExtra")["expected"]["opGroupId"].string());
+
+    for (const auto* name : {"mcode", "mcodeCounts", "mcodeUnlimited"}) {
+        SCOPED_TRACE(name);
+        const Body body(vendorCase(name)["body"]);
+        const auto windows = vendors::mcodeWindows(body.root());
+        ASSERT_TRUE(windows.has_value());
+        quota2_test::expectWindows(*windows, vendorCase(name)["expected"]);
+    }
+    const Body failure(vendorCase("mcodeFailure")["body"]);
+    EXPECT_FALSE(vendors::mcodeWindows(failure.root()).has_value());
+
+    const auto sigCase = vendorCase("mcodeSign");
+    const auto sig = vendors::mcodeSign(*sigCase["pathAndQuery"].string(), *sigCase["body"].string(), *sigCase["unixMs"].truncated());
+    EXPECT_EQ(sig.timestamp, *sigCase["expected"]["timestamp"].string());
+    EXPECT_EQ(sig.sig, *sigCase["expected"]["sig"].string());
+    EXPECT_EQ(sig.yy, *sigCase["expected"]["yy"].string());
+}
+
 TEST(QuotaVendorFixtures, UserAgent) {
     EXPECT_EQ(vendors::chromeUserAgent("Macintosh; Intel Mac OS X 10_15_7", 142), *vendorCase("userAgent").string());
 }

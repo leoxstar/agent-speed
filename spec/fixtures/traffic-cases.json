@@ -4776,6 +4776,102 @@
      }
     ]
    }
+  },
+  {
+   "platform": "macos",
+   "home": "/Users/dev",
+   "name": "classify-mcode-macos",
+   "_comment": "MiniMax Code CLI wrapper, Node @minimax-ai/code, T3 Code @minimax-ai/code-acp, and minimax-code title.",
+   "samples": [
+    {
+     "t": 1792490400000,
+     "processes": [
+      {
+       "pid": 1,
+       "ppid": 0,
+       "start": 0,
+       "exe": "/sbin/launchd"
+      },
+      {
+       "pid": 100,
+       "ppid": 1,
+       "start": 1000,
+       "exe": "/bin/zsh"
+      },
+      {
+       "pid": 101,
+       "ppid": 100,
+       "start": 2000,
+       "exe": "/Users/dev/.minimax-code/bin/mcode",
+       "args": [
+        "mcode"
+       ]
+      },
+      {
+       "pid": 102,
+       "ppid": 101,
+       "start": 2100,
+       "exe": "/usr/local/bin/node",
+       "args": [
+        "node",
+        "/Users/dev/.minimax-code/releases/0.8.0/lib/node_modules/@minimax-ai/code/cli.js"
+       ]
+      },
+      {
+       "pid": 103,
+       "ppid": 102,
+       "start": 2200,
+       "exe": "/bin/zsh",
+       "args": [
+        "/bin/zsh",
+        "-c",
+        "ls"
+       ]
+      },
+      {
+       "pid": 110,
+       "ppid": 1,
+       "start": 3000,
+       "exe": "/usr/local/bin/node",
+       "args": [
+        "node",
+        "/Users/dev/.t3/tools/minimax-code/0.8.1/npm/lib/node_modules/@minimax-ai/code-acp/acp.js"
+       ]
+      },
+      {
+       "pid": 120,
+       "ppid": 100,
+       "start": 4000,
+       "exe": "/usr/local/bin/minimax-code",
+       "args": [
+        "minimax-code"
+       ]
+      },
+      {
+       "pid": 130,
+       "ppid": 100,
+       "start": 5000,
+       "exe": "/usr/local/bin/node",
+       "args": [
+        "node",
+        "/Users/dev/app/mcode.js"
+       ]
+      }
+     ]
+    }
+   ],
+   "expected": {
+    "classes": {
+     "1": null,
+     "100": null,
+     "101": "mcode/agent",
+     "102": "mcode/self",
+     "103": "mcode/tool",
+     "110": "mcode/agent",
+     "120": "mcode/agent",
+     "130": null
+    }
+   }
   }
  ]
 }

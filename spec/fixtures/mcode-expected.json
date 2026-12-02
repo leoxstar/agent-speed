@@ -1,0 +1,272 @@
+{
+  "resolve": {
+    "mcode/home": "mcode/home/v2/sqlite/runtime-state.sqlite",
+    "mcode/home/v2": "mcode/home/v2/sqlite/runtime-state.sqlite",
+    "mcode/home/v2/sqlite": "mcode/home/v2/sqlite/runtime-state.sqlite",
+    "mcode/home/v2/sqlite/runtime-state.sqlite": "mcode/home/v2/sqlite/runtime-state.sqlite",
+    "mcode/second": "mcode/second/runtime-state.sqlite",
+    "mcode/empty": null
+  },
+  "scenarios": {
+    "one": {
+      "locations": [
+        "mcode/home",
+        "mcode/empty"
+      ],
+      "databases": [
+        "mcode/home/v2/sqlite/runtime-state.sqlite"
+      ],
+      "agents": {
+        "mcode/home/v2/sqlite/runtime-state.sqlite#mvs_main01": {
+          "project": "alpha",
+          "cwdPath": "/work/alpha",
+          "subagent": false,
+          "model": "MiniMax-M3.1-Flash",
+          "phase": "idle",
+          "inFlightStartMs": null,
+          "lastLineMs": 1795514421000,
+          "malformedLines": 1,
+          "responses": [
+            {
+              "key": "mcode:canonical:msg-canon-1",
+              "agentId": "mcode/home/v2/sqlite/runtime-state.sqlite#mvs_main01",
+              "startMs": 1795514402000,
+              "endMs": 1795514405000,
+              "firstMs": 1795514403800,
+              "input": 1600,
+              "cachedInput": 500,
+              "cacheWriteInput": 100,
+              "cacheWrite1hInput": 0,
+              "output": 250,
+              "reasoning": 0,
+              "model": "MiniMax-M3.1-Flash",
+              "provider": null,
+              "final": true,
+              "fast": false
+            },
+            {
+              "key": "mcode:canonical:msg-canon-2",
+              "agentId": "mcode/home/v2/sqlite/runtime-state.sqlite#mvs_main01",
+              "startMs": 1795514410000,
+              "endMs": 1795514412000,
+              "firstMs": null,
+              "input": 2400,
+              "cachedInput": 2000,
+              "cacheWriteInput": 0,
+              "cacheWrite1hInput": 0,
+              "output": 180,
+              "reasoning": 0,
+              "model": "MiniMax-M3.1-Flash",
+              "provider": null,
+              "final": true,
+              "fast": false
+            }
+          ]
+        },
+        "mcode/home/v2/sqlite/runtime-state.sqlite#mvs_sub01": {
+          "project": "alpha",
+          "cwdPath": "/work/alpha",
+          "subagent": true,
+          "model": "MiniMax-M3",
+          "phase": "tools",
+          "inFlightStartMs": null,
+          "lastLineMs": 1795514464000,
+          "malformedLines": 0,
+          "responses": [
+            {
+              "key": "mcode:msg:sub-a1",
+              "agentId": "mcode/home/v2/sqlite/runtime-state.sqlite#mvs_sub01",
+              "startMs": null,
+              "endMs": 1795514464000,
+              "firstMs": null,
+              "input": 1000,
+              "cachedInput": 700,
+              "cacheWriteInput": 0,
+              "cacheWrite1hInput": 0,
+              "output": 90,
+              "reasoning": 0,
+              "model": "MiniMax-M3",
+              "provider": null,
+              "final": true,
+              "fast": false
+            }
+          ]
+        },
+        "mcode/home/v2/sqlite/runtime-state.sqlite#mvs_fork01": {
+          "project": "alpha",
+          "cwdPath": "/work/alpha",
+          "subagent": false,
+          "model": "MiniMax-M3.1-Flash",
+          "phase": "idle",
+          "inFlightStartMs": null,
+          "lastLineMs": 1795514580000,
+          "malformedLines": 0,
+          "responses": [
+            {
+              "key": "mcode:canonical:msg-canon-fork",
+              "agentId": "mcode/home/v2/sqlite/runtime-state.sqlite#mvs_fork01",
+              "startMs": 1795514578500,
+              "endMs": 1795514580000,
+              "firstMs": 1795514579100,
+              "input": 1200,
+              "cachedInput": 1000,
+              "cacheWriteInput": 0,
+              "cacheWrite1hInput": 0,
+              "output": 120,
+              "reasoning": 0,
+              "model": "MiniMax-M3.1-Flash",
+              "provider": null,
+              "final": true,
+              "fast": false
+            }
+          ]
+        }
+      }
+    },
+    "two": {
+      "locations": [
+        "mcode/home",
+        "mcode/second"
+      ],
+      "databases": [
+        "mcode/home/v2/sqlite/runtime-state.sqlite",
+        "mcode/second/runtime-state.sqlite"
+      ],
+      "agents": {
+        "mcode/home/v2/sqlite/runtime-state.sqlite#mvs_main01": {
+          "project": "alpha",
+          "cwdPath": "/work/alpha",
+          "subagent": false,
+          "model": "MiniMax-M3.1-Flash",
+          "phase": "idle",
+          "inFlightStartMs": null,
+          "lastLineMs": 1795514421000,
+          "malformedLines": 1,
+          "responses": [
+            {
+              "key": "mcode:canonical:msg-canon-1",
+              "agentId": "mcode/home/v2/sqlite/runtime-state.sqlite#mvs_main01",
+              "startMs": 1795514402000,
+              "endMs": 1795514405000,
+              "firstMs": 1795514403800,
+              "input": 1600,
+              "cachedInput": 500,
+              "cacheWriteInput": 100,
+              "cacheWrite1hInput": 0,
+              "output": 250,
+              "reasoning": 0,
+              "model": "MiniMax-M3.1-Flash",
+              "provider": null,
+              "final": true,
+              "fast": false
+            },
+            {
+              "key": "mcode:canonical:msg-canon-2",
+              "agentId": "mcode/home/v2/sqlite/runtime-state.sqlite#mvs_main01",
+              "startMs": 1795514410000,
+              "endMs": 1795514412000,
+              "firstMs": null,
+              "input": 2400,
+              "cachedInput": 2000,
+              "cacheWriteInput": 0,
+              "cacheWrite1hInput": 0,
+              "output": 180,
+              "reasoning": 0,
+              "model": "MiniMax-M3.1-Flash",
+              "provider": null,
+              "final": true,
+              "fast": false
+            }
+          ]
+        },
+        "mcode/home/v2/sqlite/runtime-state.sqlite#mvs_sub01": {
+          "project": "alpha",
+          "cwdPath": "/work/alpha",
+          "subagent": true,
+          "model": "MiniMax-M3",
+          "phase": "tools",
+          "inFlightStartMs": null,
+          "lastLineMs": 1795514464000,
+          "malformedLines": 0,
+          "responses": [
+            {
+              "key": "mcode:msg:sub-a1",
+              "agentId": "mcode/home/v2/sqlite/runtime-state.sqlite#mvs_sub01",
+              "startMs": null,
+              "endMs": 1795514464000,
+              "firstMs": null,
+              "input": 1000,
+              "cachedInput": 700,
+              "cacheWriteInput": 0,
+              "cacheWrite1hInput": 0,
+              "output": 90,
+              "reasoning": 0,
+              "model": "MiniMax-M3",
+              "provider": null,
+              "final": true,
+              "fast": false
+            }
+          ]
+        },
+        "mcode/home/v2/sqlite/runtime-state.sqlite#mvs_fork01": {
+          "project": "alpha",
+          "cwdPath": "/work/alpha",
+          "subagent": false,
+          "model": "MiniMax-M3.1-Flash",
+          "phase": "idle",
+          "inFlightStartMs": null,
+          "lastLineMs": 1795514580000,
+          "malformedLines": 0,
+          "responses": [
+            {
+              "key": "mcode:canonical:msg-canon-fork",
+              "agentId": "mcode/home/v2/sqlite/runtime-state.sqlite#mvs_fork01",
+              "startMs": 1795514578500,
+              "endMs": 1795514580000,
+              "firstMs": 1795514579100,
+              "input": 1200,
+              "cachedInput": 1000,
+              "cacheWriteInput": 0,
+              "cacheWrite1hInput": 0,
+              "output": 120,
+              "reasoning": 0,
+              "model": "MiniMax-M3.1-Flash",
+              "provider": null,
+              "final": true,
+              "fast": false
+            }
+          ]
+        },
+        "mcode/second/runtime-state.sqlite#mvs_second01": {
+          "project": "beta",
+          "cwdPath": "/work/beta",
+          "subagent": false,
+          "model": "MiniMax-M3",
+          "phase": "idle",
+          "inFlightStartMs": null,
+          "lastLineMs": 1795514645000,
+          "malformedLines": 0,
+          "responses": [
+            {
+              "key": "mcode:canonical:msg-canon-s2",
+              "agentId": "mcode/second/runtime-state.sqlite#mvs_second01",
+              "startMs": 1795514642500,
+              "endMs": 1795514645000,
+              "firstMs": 1795514643500,
+              "input": 2000,
+              "cachedInput": 1500,
+              "cacheWriteInput": 0,
+              "cacheWrite1hInput": 0,
+              "output": 300,
+              "reasoning": 0,
+              "model": "MiniMax-M3",
+              "provider": null,
+              "final": true,
+              "fast": false
+            }
+          ]
+        }
+      }
+    }
+  }
+}

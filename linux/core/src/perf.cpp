@@ -104,7 +104,7 @@ bool recordsLatency(SourceKind source) {
     // WorkBuddy and CodeBuddy Code have firstMs from measured attempts (METRICS 4.9), OpenBitFun from round timing (4.21).
     return source == SourceKind::Codex || source == SourceKind::ClaudeCode || source == SourceKind::ClaudeDesktop ||
            source == SourceKind::Devin || source == SourceKind::WorkBuddy || source == SourceKind::WorkBuddyAi ||
-           source == SourceKind::CodeBuddyCode || source == SourceKind::OpenBitFun;
+           source == SourceKind::CodeBuddyCode || source == SourceKind::OpenBitFun || source == SourceKind::MCode;
 }
 bool recordsReasoning(SourceKind source) { return source != SourceKind::Deepseek; }
 bool recordsCache(SourceKind source) { return source != SourceKind::Hermes; }

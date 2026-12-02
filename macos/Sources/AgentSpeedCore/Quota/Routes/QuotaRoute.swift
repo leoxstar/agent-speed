@@ -3,7 +3,7 @@ import Foundation
 /// The phase 2 readers (QUOTAS 9.1), one per switch: Grok Build's log and its live request share the `grokBuild`
 /// snapshot (the newer wins); Qoder's one account serves both Qoder sources.
 public enum QuotaRoute: String, CaseIterable, Sendable {
-    case grokBuild, grokBuildLive, devin, antigravity, kimi, gemini, droid, zcode, qoder, workbuddy
+    case grokBuild, grokBuildLive, devin, antigravity, kimi, gemini, droid, zcode, qoder, workbuddy, mcode
 
     public var source: SourceKind {
         switch self {
@@ -16,6 +16,7 @@ public enum QuotaRoute: String, CaseIterable, Sendable {
         case .zcode: .zcode
         case .qoder: .qoder
         case .workbuddy: .workbuddy
+        case .mcode: .mcode
         }
     }
 
@@ -44,6 +45,7 @@ public enum QuotaRoute: String, CaseIterable, Sendable {
         case .zcode: region.host
         case .qoder: site ?? QuotaHosts.qoder
         case .workbuddy: QuotaHosts.workbuddy
+        case .mcode: site ?? QuotaHosts.mcodeOpenCn
         }
     }
 

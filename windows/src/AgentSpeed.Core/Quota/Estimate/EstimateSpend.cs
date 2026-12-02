@@ -19,7 +19,7 @@ internal sealed class EstimateSpend(Func<PriceTable> table)
     /// <summary>The sources with a quota (QUOTAS 9): only their spend enters the ledger.</summary>
     public static bool Counts(SourceKind source) => source is SourceKind.Codex or SourceKind.ClaudeCode or SourceKind.ClaudeDesktop
         or SourceKind.GrokBuild or SourceKind.Devin or SourceKind.Antigravity or SourceKind.Kimi or SourceKind.Gemini or SourceKind.Droid
-        or SourceKind.ZCode or SourceKind.Qoder or SourceKind.QoderCli or SourceKind.WorkBuddy;
+        or SourceKind.ZCode or SourceKind.Qoder or SourceKind.QoderCli or SourceKind.WorkBuddy or SourceKind.MCode;
 
     /// <summary>
     /// The response as the ledger counts it, priced at <paramref name="cost"/>, with <paramref name="source"/> in place of its own

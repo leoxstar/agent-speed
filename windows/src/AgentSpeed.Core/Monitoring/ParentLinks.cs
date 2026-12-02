@@ -56,6 +56,9 @@ internal enum LinkKind : byte
 
     /// <summary>OpenBitFun: a sub-agent session names the agent of its <c>relationship.parentSessionId</c>, a tracked session (METRICS 4.21).</summary>
     OpenBitFunSession,
+
+    /// <summary>MiniMax Code: a sub-agent session names <c>&lt;database&gt;#&lt;parent_session_id&gt;</c>, a session of its own database (METRICS 4.22).</summary>
+    MCodeSession,
 }
 
 /// <summary>What one transcript says about its parent (METRICS 6.7).</summary>

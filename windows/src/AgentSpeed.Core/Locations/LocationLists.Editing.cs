@@ -89,6 +89,7 @@ public sealed partial class LocationLists
         LocationFolder.Devin => Devin.DevinRoot.Location(path).LocationKey,
         LocationFolder.Qoder => Qoder.QoderRoot.Location(path).LocationKey,
         LocationFolder.OpenBitFun => OpenBitFun.OpenBitFunRoot.Location(path).LocationKey,
+        LocationFolder.MCode => MCode.MCodeRoot.Location(path).LocationKey,
         _ => LocationPaths.Resolved(LocationRoots.Named(folder, LocationRoots.User(folder, path))),
     };
 
@@ -103,6 +104,7 @@ public sealed partial class LocationLists
             LocationFolder.Devin => LocationRoots.Automatic(folder).Select(root => Devin.DevinRoot.Database(root).LocationKey),
             LocationFolder.Qoder => LocationRoots.Automatic(folder).Select(root => Qoder.QoderRoot.Database(root).LocationKey),
             LocationFolder.OpenBitFun => OpenBitFun.OpenBitFunPaths.AutomaticRoots().Select(root => root.LocationKey),
+            LocationFolder.MCode => LocationRoots.Automatic(folder).Select(root => MCode.MCodeRoot.Database(root).LocationKey),
             _ => LocationRoots.Automatic(folder).Select(root => LocationRoots.Named(folder, root)),
         };
         if (folder == LocationFolder.Codex)

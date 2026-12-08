@@ -203,7 +203,7 @@ struct AntigravityTests {
             #expect(roots.allSatisfy { !MonitorConfiguration.isReadable(root: $0, family: .antigravity) }, "\(backup)")
             #expect(!LiveMonitor.isReadableAntigravityStore(URL(fileURLWithPath: backup)))
         }
-        #expect(Array(TranscriptLocations.defaultAntigravityStores.prefix(3)).map(\.lastPathComponent) == ["antigravity-cli", "antigravity", "antigravity-ide"])
+        #expect(TranscriptLocations.defaultAntigravityStores.prefix(3).map(\.lastPathComponent) == ["antigravity-cli", "antigravity", "antigravity-ide"])
     }
 
     @Test func backupStoreIsNeverReadByTheSession() throws {
@@ -471,63 +471,57 @@ struct AntigravityTests {
         try writer.close()
     }
 
-    @Test func automaticStoresDiscoverT3CodeInstancesAndHonourT3CodeHome() throws {
+    /// METRICS 4.8: after the native stores, every T3 Code instance folder that is not a link, in ordinal order, whose
+    /// store has `conversations`; `$T3CODE_HOME` moves them and a relative value finds none.
+    @Test func automaticStoresAddT3CodesStoresAfterTheNativeOnes() throws {
         let directory = try TempDirectory()
-        let home = directory.file("home")
-        let t0: Int64 = 1_792_573_200_000
-        let conversationId = "11111111-2222-4333-8444-555555555555"
-
-        func makeStore(_ relative: String, id: String, output: UInt64) throws -> URL {
-            let store = home.appendingPathComponent(relative, isDirectory: true)
-            let conversations = store.appendingPathComponent("conversations", isDirectory: true)
-            try FileManager.default.createDirectory(at: conversations, withIntermediateDirectories: true)
-            let writer = try ConversationWriter(
-                path: conversations.appendingPathComponent("\(conversationId).db").path,
-                trajectory: AG.trajectory(created: t0, uris: ["file:///w/\(id)"])
-            )
-            try writer.step(0, type: Self.planner, status: 3, Self.plannerDone(t0 + 100, t0 + 1100, output: output, id: id))
-            try writer.close()
-            return store
+        let home = URL(fileURLWithPath: directory.url.resolvingSymlinksInPath().path, isDirectory: true)
+        let providers = home.appendingPathComponent(".t3/userdata/providers/antigravity", isDirectory: true)
+        let manager = FileManager.default
+        for name in ["b", "a", "C"] {
+            try manager.createDirectory(at: providers.appendingPathComponent("\(name)/antigravity-acp/conversations"), withIntermediateDirectories: true)
         }
+        try manager.createDirectory(at: providers.appendingPathComponent("c-without-conversations/antigravity-acp"), withIntermediateDirectories: true)
+        try manager.createDirectory(at: providers.appendingPathComponent("d-without-store"), withIntermediateDirectories: true)
+        try Data().write(to: providers.appendingPathComponent("e-file"))
+        let linked = home.appendingPathComponent("elsewhere/linked", isDirectory: true)
+        try manager.createDirectory(at: linked.appendingPathComponent("antigravity-acp/conversations"), withIntermediateDirectories: true)
+        try manager.createSymbolicLink(at: providers.appendingPathComponent("a-link"), withDestinationURL: linked)
+        let custom = home.appendingPathComponent("custom-t3/userdata/providers/antigravity/x/antigravity-acp", isDirectory: true)
+        try manager.createDirectory(at: custom.appendingPathComponent("conversations"), withIntermediateDirectories: true)
 
-        let native = try makeStore(".gemini/antigravity-cli", id: "native", output: 10)
-        let second = try makeStore(".t3/userdata/providers/antigravity/hash-b/antigravity-acp", id: "t3-b", output: 30)
-        let first = try makeStore(".t3/userdata/providers/antigravity/hash-a/antigravity-acp", id: "t3-a", output: 20)
-        // Decoys: missing conversations folder, symlinked instance folder.
-        try FileManager.default.createDirectory(
-            at: home.appendingPathComponent(".t3/userdata/providers/antigravity/not-a-store/antigravity-acp", isDirectory: true),
-            withIntermediateDirectories: true
-        )
-        let target = try makeStore("elsewhere/linked-inst/antigravity-acp", id: "linked", output: 99)
-        try FileManager.default.createSymbolicLink(
-            at: home.appendingPathComponent(".t3/userdata/providers/antigravity/hash-link"),
-            withDestinationURL: target.deletingLastPathComponent()
-        )
+        func stores(_ value: String?) -> [String] {
+            TranscriptLocations.antigravityStores(environment: value.map { ["T3CODE_HOME": $0] } ?? [:], home: home).map(\.path)
+        }
+        let native = ["antigravity-cli", "antigravity", "antigravity-ide"].map { home.appendingPathComponent(".gemini/\($0)").path }
+        let defaults = native + ["C", "a", "b"].map { providers.appendingPathComponent("\($0)/antigravity-acp").path }
+        #expect(stores(nil) == defaults)
+        #expect(stores(" \t ") == defaults, "blank: ~/.t3")
+        #expect(stores("~/custom-t3") == native + [custom.path])
+        #expect(stores(home.appendingPathComponent("custom-t3").path) == native + [custom.path])
+        #expect(stores("custom-t3") == native, "relative: no T3 Code store")
+        #expect(stores(home.appendingPathComponent("missing").path) == native)
 
-        let stores = TranscriptLocations.antigravityStores(environment: [:], home: home)
-        #expect(stores.prefix(3).map(\.lastPathComponent) == ["antigravity-cli", "antigravity", "antigravity-ide"])
-        #expect(Array(stores.dropFirst(3)).map(\.standardizedFileURL.path) == [first.standardizedFileURL.path, second.standardizedFileURL.path])
-
-        // Blank T3CODE_HOME falls back to ~/.t3; explicit T3CODE_HOME replaces ~/.t3.
-        let blankEnvStores = TranscriptLocations.antigravityStores(environment: ["T3CODE_HOME": "   "], home: home)
-        #expect(blankEnvStores.map(\.standardizedFileURL.path) == stores.map(\.standardizedFileURL.path))
-
-        let customT3 = directory.file("custom-t3")
-        let customStore = customT3.appendingPathComponent("userdata/providers/antigravity/custom-hash/antigravity-acp", isDirectory: true)
-        try FileManager.default.createDirectory(at: customStore.appendingPathComponent("conversations"), withIntermediateDirectories: true)
-        let customStores = TranscriptLocations.antigravityStores(environment: ["T3CODE_HOME": customT3.path], home: home)
-        #expect(Array(customStores.dropFirst(3)).map(\.standardizedFileURL.path) == [customStore.standardizedFileURL.path])
-
-        // End-to-end monitor + history reads native and T3 stores together without losing or duplicating records.
+        // The session reads a T3 Code store like a native one.
+        let t0: Int64 = 1_792_573_200_000
+        let writer = try ConversationWriter(
+            path: providers.appendingPathComponent("a/antigravity-acp/conversations/11111111-2222-4333-8444-555555555555.db").path,
+            trajectory: AG.trajectory(created: t0, uris: ["file:///w/t3"]))
+        try writer.step(0, type: Self.planner, status: 3, Self.plannerDone(t0 + 100, t0 + 1100, output: 20, id: "t3-a"))
         var configuration = MonitorConfiguration(enabledSources: [.antigravity])
-        configuration.automaticRoots = [.antigravity: stores]
+        configuration.automaticRoots = [.antigravity: TranscriptLocations.antigravityStores(environment: [:], home: home)]
         let session = TranscriptSession(configuration: configuration)
-        #expect(session.seed(todayStartMs: 0).filesDiscovered == 3)
-        #expect(session.responses.map(\.usage.output).reduce(0, +) == 60)
-        #expect(native.lastPathComponent == "antigravity-cli")
+        #expect(session.seed(todayStartMs: 0).filesDiscovered == 1)
+        #expect(session.responses.map(\.usage.output) == [20])
+        try writer.close()
+    }
 
-        let report = try HistoryScan.run(configuration: configuration, timeZone: HistoryTests.utc)
-        #expect(report.filesDiscovered == 3)
-        #expect(report.days.map(\.totals.output).reduce(0, +) == 60)
+    @Test(arguments: [
+        (nil, "/Users/dev/.t3"), (" \t\n", "/Users/dev/.t3"), ("~", "/Users/dev"), (" ~/t3-work ", "/Users/dev/t3-work"),
+        ("~\\t3", "/Users/dev/t3"), ("/srv/t3", "/srv/t3"), ("t3-data", nil), ("./t3", nil), ("~t3", nil),
+    ] as [(String?, String?)])
+    func t3CodeHomeFollowsTheVariable(value: String?, expected: String?) {
+        let environment = value.map { ["T3CODE_HOME": $0] } ?? [:]
+        #expect(TranscriptLocations.t3CodeHome(environment: environment, home: "/Users/dev") == expected)
     }
 }

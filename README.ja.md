@@ -63,6 +63,7 @@ curl -fsSL https://raw.githubusercontent.com/zoefix/agent-speed/main/install.sh 
 - **性能スコア**——各 agent のいまの組み合わせを測るベンチマーク的なスコア。1000 が基準で上限はなく、高いほど速いことを表します。出力スループット、最初の出力までの時間、思考速度、ツールのペース、ツールの所要時間、ツール成功率、キャッシュヒットをまとめ、このコンピューターでの同じモデルの過去 14 日間と比べて、いまが普段より速いか遅いかも示します。オーブ、ランキングボード、メニューバー／タスクバー、ダッシュボードに表示され（ポインターを重ねると内訳）、使用履歴ではモデルごとの日々の推移を確認できます。
 - **費用**——agent の作業を各モデルの公式 API 定価で見積もった金額：tok/s の横に 1 秒あたりの金額をリアルタイムに、ダッシュボードに今日の費用、使用履歴に日ごとの費用を表示します。初期設定は米ドルで、全 38 通貨から選べます（為替レートは毎日更新）。定額プランで使うソースは除外できます。価格表はこのリポジトリから毎日自動で更新されます。
 - **通信量**——agent ごと、またはコンピューター全体のアップロード／ダウンロード速度を、オーブに小さな 2 行で表示。メニューバー／タスクバーとダッシュボードにも表示でき、使用履歴に日ごとの通信量を記録します。Windows で agent ごとの通信量を見るには、任意の小さなヘルパーサービスを一度だけインストールします（管理者の承認が必要）。
+- **システム使用率**——コンピューター全体の CPU とメモリの使用率。ダッシュボードに 2 列で割合と直近 1 分間の推移を表示し、メニューバー／タスクバーでも通信速度の横に表示できます（Linux はダッシュボードのみ）。表示している間だけ読み取ります。
 - **称号テーマ**——9 種類のスピード称号：「乗り物」「動物」「風力階級」「宇宙」「仙道修行」「武芸の道」「魔法の位階」「ゲームランク」「エンジニアの道」。自分だけの称号も最大 8 個まで作れます。乗り物以外のテーマでは、ダッシュボードのメーターに光る称号バッジが表示されます。
 - **使用履歴**——最も古い記録から毎日の出力・入力トークン、リクエスト数、平均速度とピーク、費用と通信量を、ソース別に今日・昨日・任意の期間でグラフ表示。モデルごとの速度も確認でき、CSV に書き出せます。保存するのは日ごとの集計だけなので、ツールが古い記録を削除しても履歴は残ります。
 - **リモートホスト（任意）**——SSH でつないだ Linux サーバー上で働く agent も、手元の agent と並べて表示。自分の SSH 設定と鍵をそのまま使い、読み取り専用の小さなプログラムをホストへ自動で配置します。送り返すのは token 数・時刻・モデルだけで、会話の内容は一切送りません。フローティングメーター、ボード、パネル、使用履歴でホストごとにも合計でも見られます。
@@ -97,7 +98,7 @@ Agent Speed は、agent がすでにローカルに書き出している記録�
 | OpenCode（CLI とデスクトップ） | `~/.local/share/opencode/opencode.db`（または `$XDG_DATA_HOME/opencode`） |
 | Gemini CLI | `~/.gemini/tmp`（または `$GEMINI_CLI_HOME/.gemini/tmp`） |
 | omp（oh-my-pi） | `~/.omp/agent/sessions` と `~/.omp/profiles` 内の各プロファイル（または `$PI_CODING_AGENT_DIR/sessions`） |
-| Antigravity（`agy` CLI・デスクトップアプリ・IDE・拡張機能・T3 Code ACP） | `~/.gemini/antigravity-cli`、`~/.gemini/antigravity`、`~/.gemini/antigravity-ide`（それぞれの `conversations` フォルダ）と T3 Code ACP ストア `~/.t3/userdata/providers/antigravity/*/antigravity-acp`（または `$T3CODE_HOME/userdata/providers/antigravity/*/antigravity-acp`） |
+| Antigravity（`agy` CLI・デスクトップアプリ・IDE・拡張機能） | `~/.gemini/antigravity-cli`、`~/.gemini/antigravity`、`~/.gemini/antigravity-ide`（それぞれの `conversations` フォルダ）。T3 Code のストア `~/.t3/userdata/providers/antigravity/*/antigravity-acp`（または `$T3CODE_HOME/userdata/providers/antigravity/*/antigravity-acp`）も検出 |
 | WorkBuddy（Tencent、中国版） | `~/.workbuddy/projects` |
 | WorkBuddy AI（国際版） | `~/.workbuddy-ai/projects` |
 | ZCode | `~/.zcode/cli/db/db.sqlite`（または `$ZCODE_DATA_BASE_DIR/.zcode/cli/db`） |
@@ -160,7 +161,7 @@ dotnet test windows/tests/AgentSpeed.Presentation.Tests
 ```sh
 cmake -S linux -B build -G Ninja -DAGENTSPEED_BUILD_TESTS=ON -DAGENTSPEED_BUILD_APP=ON
 cmake --build build && ctest --test-dir build
-linux/packaging/package.sh build dist 1.9.0   # → AppImage と .deb
+linux/packaging/package.sh build dist 1.10.0   # → AppImage と .deb
 ```
 </details>
 

@@ -63,6 +63,7 @@ curl -fsSL https://raw.githubusercontent.com/zoefix/agent-speed/main/install.sh 
 - **性能分数**——为每个 agent 当下的组合跑分：1000 是参考水平，没有上限，越高越快。综合输出吞吐、首段延迟、思考速度、工具节奏、工具耗时、工具成功率和缓存命中，并和同一个模型在你电脑上前 14 天的表现相比，告诉你现在比平常快还是慢。悬浮窗、排行看板、菜单栏／任务栏和面板都能看到（鼠标移上去就有完整分析），用量历史还有每个模型的每日趋势。
 - **费用**——按各模型官方 API 标价估算 agent 的工作值多少钱：tok/s 旁的每秒实时花费、面板上的今日费用，以及用量历史里每天的费用。默认美元，也能选 38 种货币中的任意一种（每天更新汇率）；包月订阅的来源可以排除。价格表每天从本项目自动更新。
 - **网络流量**——各 agent 或整台电脑的上传／下载速度，以两行小字显示在悬浮窗上，菜单栏／任务栏与面板也能看到，用量历史记录每天的流量。Windows 若要看各 agent 的流量，需要安装一次可选的小型辅助服务（需管理员同意）。
+- **系统使用率**——整台电脑的 CPU 与内存使用率：面板以两栏显示百分比和最近一分钟的走势，菜单栏／任务栏也能在网络速度旁显示（Linux 仅在面板）。只在画面显示时才读取。
 - **称号主题**——九套速度称号：「交通工具」「动物」「蒲福风级」「宇宙」「修真境界」「武学境界」「魔法位阶」「游戏段位」「工程师生涯」，也能自定义最多 8 组。选择交通工具以外的主题时，面板圆圈会显示发光的称号徽章。
 - **用量历史**——从最早的记录开始，每天的输出与输入 token、请求数、平均速度与峰值、费用与网络流量，可按来源，以今天、昨天或任意日期区间绘成图表，并查看各模型的速度、导出 CSV。只保存每日汇总，即使工具删除了旧记录，历史也不会消失。
 - **远程主机（可选）**——在本机同时看见通过 SSH 在远程 Linux 服务器上工作的 agent：沿用你自己的 SSH 配置与密钥，自动在远程放置一个只读的小程序，只传回 token 数、时间和模型，从不传送对话内容；悬浮窗、看板、面板和用量历史都能按主机分开看或合并看。
@@ -97,7 +98,7 @@ Agent Speed 只读取 agent 本来就写在你电脑上的记录：
 | OpenCode（命令行与桌面版） | `~/.local/share/opencode/opencode.db`（或 `$XDG_DATA_HOME/opencode`） |
 | Gemini CLI | `~/.gemini/tmp`（或 `$GEMINI_CLI_HOME/.gemini/tmp`） |
 | omp（oh-my-pi） | `~/.omp/agent/sessions`，以及 `~/.omp/profiles` 里的每个配置文件（或 `$PI_CODING_AGENT_DIR/sessions`） |
-| Antigravity（`agy` 命令行、桌面版、IDE、扩展与 T3 Code ACP） | `~/.gemini/antigravity-cli`、`~/.gemini/antigravity`、`~/.gemini/antigravity-ide`（其中的 `conversations` 文件夹），以及 T3 Code ACP 存储目录 `~/.t3/userdata/providers/antigravity/*/antigravity-acp`（或 `$T3CODE_HOME/userdata/providers/antigravity/*/antigravity-acp`） |
+| Antigravity（`agy` 命令行、桌面版、IDE 与扩展） | `~/.gemini/antigravity-cli`、`~/.gemini/antigravity`、`~/.gemini/antigravity-ide`（其中的 `conversations` 文件夹），以及 T3 Code 的存储目录 `~/.t3/userdata/providers/antigravity/*/antigravity-acp`（或 `$T3CODE_HOME/userdata/providers/antigravity/*/antigravity-acp`） |
 | WorkBuddy（腾讯，国内版） | `~/.workbuddy/projects` |
 | WorkBuddy AI（国际版） | `~/.workbuddy-ai/projects` |
 | ZCode | `~/.zcode/cli/db/db.sqlite`（或 `$ZCODE_DATA_BASE_DIR/.zcode/cli/db`） |
@@ -160,7 +161,7 @@ dotnet test windows/tests/AgentSpeed.Presentation.Tests
 ```sh
 cmake -S linux -B build -G Ninja -DAGENTSPEED_BUILD_TESTS=ON -DAGENTSPEED_BUILD_APP=ON
 cmake --build build && ctest --test-dir build
-linux/packaging/package.sh build dist 1.9.0   # → AppImage 与 .deb
+linux/packaging/package.sh build dist 1.10.0   # → AppImage 与 .deb
 ```
 </details>
 

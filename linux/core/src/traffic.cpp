@@ -311,6 +311,8 @@ std::optional<SourceKind> matchSource(const Env& env, const Process& p, const st
         || (name == "antigravity" && isAntigravityAcp(p))) {
         return SourceKind::Antigravity;
     }
+    // `antigravity acp`, the agent T3 Code starts; without `acp` the name is the desktop app's.
+    if (name == "antigravity" && p.args.size() > 1 && p.args[1] == "acp") return SourceKind::Antigravity;
     if (name == "zcode" || name == "zcode-cli" || contains(script, "/@zcode/cli/")) return SourceKind::ZCode;
     if (name == "kimi" || name == "kimi-code" || contains(script, "/@moonshot-ai/kimi-code/")) return SourceKind::Kimi;
     if (name == "grok" || name == "grok-build" || name == "xai-grok-pager") return SourceKind::GrokBuild;

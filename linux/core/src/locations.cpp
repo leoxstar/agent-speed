@@ -290,24 +290,11 @@ bool isAntigravityBackupStore(const std::string& storeOrFolder) {
 }
 
 std::vector<std::string> antigravityStores(const std::string& geminiFolder, const std::optional<std::string>& setting) {
-    return antigravityStores(geminiFolder, setting, [](const std::string&) { return std::nullopt; });
-}
-
-std::vector<std::string> antigravityStores(const std::string& geminiFolder, const std::optional<std::string>& setting,
-                                           const Environment& environment) {
     std::vector<std::string> candidates;
     if (setting && !setting->empty()) {
         candidates.push_back(*setting);
     } else {
         for (const char* name : {"antigravity-cli", "antigravity", "antigravity-ide"}) candidates.push_back(fsx::join(geminiFolder, name));
-        const auto envHome = environment("T3CODE_HOME");
-        const auto trimmedHome = envHome ? trimSpaces(*envHome) : std::string();
-        const auto t3Home = trimmedHome.empty() ? fsx::join(fsx::parentOf(fsx::trimTrailing(geminiFolder)), ".t3") : trimmedHome;
-        const auto providers = fsx::join(t3Home, "userdata/providers/antigravity");
-        for (const auto& instance : plainSubfolders(providers)) {
-            const auto store = fsx::join(fsx::join(providers, instance), "antigravity-acp");
-            if (fsx::isDirectory(antigravityConversationsOf(store))) candidates.push_back(store);
-        }
     }
     std::vector<std::string> out;
     for (auto& c : candidates) {
@@ -315,6 +302,27 @@ std::vector<std::string> antigravityStores(const std::string& geminiFolder, cons
         if (!isAntigravityBackupStore(trimmed)) out.push_back(trimmed);
     }
     return out;
+}
+
+std::optional<std::string> t3CodeHome(const Environment& environment, const std::string& home) {
+    const auto raw = trimSpaces(environment("T3CODE_HOME").value_or(""));
+    if (raw.empty()) return fsx::join(home, ".t3");
+    auto value = expandHome(raw, home);
+    if (value.empty() || value.front() != '/') return std::nullopt;
+    return value;
+}
+
+// Each instance folder that is not a link, in ordinal order, whose `antigravity-acp` store has a `conversations` folder.
+std::vector<std::string> antigravityAutomaticStores(const Environment& environment, const std::string& home) {
+    auto stores = antigravityStores(home + "/.gemini", std::nullopt);
+    const auto t3 = t3CodeHome(environment, home);
+    if (!t3) return stores;
+    const auto providers = fsx::join(*t3, "userdata/providers/antigravity");
+    for (const auto& instance : plainSubfolders(providers)) {
+        const auto store = fsx::join(fsx::join(providers, instance), "antigravity-acp");
+        if (fsx::isDirectory(fsx::join(store, "conversations"))) stores.push_back(store);
+    }
+    return stores;
 }
 
 std::string antigravityDatabaseOf(const std::string& path) {

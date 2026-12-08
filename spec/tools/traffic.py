@@ -191,7 +191,7 @@ def _is_antigravity_server(env: Env, exe: str, args: list[str]) -> bool:
 
 
 def _is_antigravity_acp(args: list[str]) -> bool:
-    """An `antigravity acp` process (e.g. started by T3 Code); excludes the desktop app executable."""
+    """`antigravity acp …`, the agent T3 Code starts; the name never counts without `acp` (METRICS 10.5)."""
     return len(args) > 1 and args[1] == "acp"
 
 

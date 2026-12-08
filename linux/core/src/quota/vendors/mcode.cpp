@@ -196,7 +196,7 @@ std::optional<std::vector<Window>> mcodeWindows(const json::Value& body) {
         const double used = 100.0 - std::min(100.0, std::max(0.0, *remaining));
         std::optional<std::int64_t> resets;
         if (const auto raw = number(remains[spec.resetKey]); raw && *raw > 0) resets = epochMs(*raw);
-        windows.push_back(Window::make(spec.kind, used, resets));
+        windows.push_back(makeWindow(spec.kind, used, resets));
     }
     return windows;
 }

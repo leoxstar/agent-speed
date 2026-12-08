@@ -68,6 +68,7 @@ Right-click an orb and choose **Style → Character**: an AI character stands on
 - **Performance score** — a benchmark-style number for every agent's live setup, where 1000 is the reference and there is no upper limit: higher is faster. It combines output throughput, time to first content, thinking speed, tool pace, tool time, tool success and cache hits, and compares it with the same model's usual on your computer (the 14 days before today). It shows on the orbs, the leaderboard boards, the menu bar / taskbar and the dashboard (hover for the breakdown), and the usage history charts each model's daily trend.
 - **Cost** — what your agents' work would cost at each model's API list prices: live money per second next to tok/s, today's cost in the dashboard and each day's cost in the history. US dollars by default, or any of 38 currencies with daily exchange rates; sources on a flat-rate subscription can be left out. The price table updates daily from this repository.
 - **Network traffic** — upload and download speed per agent or for the whole computer, as two small lines on the orbs, in the menu bar / taskbar and in the dashboard, with each day's traffic in the history. On Windows, per-agent traffic needs a small optional helper service, installed once with administrator approval.
+- **System usage** — the whole computer's CPU and memory usage: two columns in the dashboard with the percent and the last minute's chart, and optionally beside the network speed in the menu bar / taskbar (Linux: the dashboard only). Read only while shown.
 - **Title themes** — nine ladders of speed titles: *Vehicles*, *Animals*, *Beaufort Scale*, *Cosmos*, *Cultivation*, *Martial Arts*, *Arcane Ranks*, *Game Ranks* and *Engineer Career* — or up to eight sets of your own. Outside *Vehicles*, the dashboard orb shows a glowing title badge.
 - **Usage history** — every day since your oldest log: output and input tokens, requests, average speed and peak, cost and network traffic, charted by source over today, yesterday or any date range, with per-model speed and CSV export. Only daily totals are kept, so your history survives even after your tools delete old logs.
 - **Remote hosts (optional)** — watch agents working on your Linux servers over SSH right next to local ones: your own SSH config and keys, a small read-only helper placed on the host automatically, only token counts, times and models sent back, never conversation content; orbs, boards, the dashboard and the usage history can show each host on its own or all together.
@@ -102,7 +103,7 @@ Agent Speed reads the transcripts your agents already write on your disk:
 | OpenCode (CLI and desktop) | `~/.local/share/opencode/opencode.db` (or `$XDG_DATA_HOME/opencode`) |
 | Gemini CLI | `~/.gemini/tmp` (or `$GEMINI_CLI_HOME/.gemini/tmp`) |
 | omp (oh-my-pi) | `~/.omp/agent/sessions` and every profile in `~/.omp/profiles` (or `$PI_CODING_AGENT_DIR/sessions`) |
-| Antigravity (`agy` CLI, desktop app, IDE, extensions and T3 Code ACP) | `~/.gemini/antigravity-cli`, `~/.gemini/antigravity`, `~/.gemini/antigravity-ide` (their `conversations` folders) and T3 Code ACP stores `~/.t3/userdata/providers/antigravity/*/antigravity-acp` (or `$T3CODE_HOME/userdata/providers/antigravity/*/antigravity-acp`) |
+| Antigravity (`agy` CLI, desktop app, IDE and extensions) | `~/.gemini/antigravity-cli`, `~/.gemini/antigravity` and `~/.gemini/antigravity-ide` (their `conversations` folders), then T3 Code's stores `~/.t3/userdata/providers/antigravity/*/antigravity-acp` (or `$T3CODE_HOME/userdata/providers/antigravity/*/antigravity-acp`) |
 | WorkBuddy (Tencent, China edition) | `~/.workbuddy/projects` |
 | WorkBuddy AI (international edition) | `~/.workbuddy-ai/projects` |
 | ZCode | `~/.zcode/cli/db/db.sqlite` (or `$ZCODE_DATA_BASE_DIR/.zcode/cli/db`) |
@@ -165,7 +166,7 @@ dotnet test windows/tests/AgentSpeed.Presentation.Tests
 ```sh
 cmake -S linux -B build -G Ninja -DAGENTSPEED_BUILD_TESTS=ON -DAGENTSPEED_BUILD_APP=ON
 cmake --build build && ctest --test-dir build
-linux/packaging/package.sh build dist 1.9.0   # → AppImage and .deb
+linux/packaging/package.sh build dist 1.10.0   # → AppImage and .deb
 ```
 </details>
 

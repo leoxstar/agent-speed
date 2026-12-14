@@ -38,6 +38,7 @@ QString hintOf(RootFamily list) {
         case RootFamily::QoderCli: return QStringLiteral("settings.sources.qoderCliHint");
         case RootFamily::CodeBuddyCode: return QStringLiteral("settings.sources.codebuddyCodeHint");
         case RootFamily::OpenBitFun: return QStringLiteral("settings.sources.openbitfunHint");
+        case RootFamily::CommandCode: return QStringLiteral("settings.sources.commandCodeHint");
         case RootFamily::MCode: return QStringLiteral("settings.sources.mcodeHint");
         default: return {};
     }

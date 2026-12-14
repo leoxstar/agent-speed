@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""MiniMax Code (`mcode`) fixtures (METRICS 4.22): two SQLite databases, with hand-computed expectations.
+"""MiniMax Code (`mcode`) fixtures (METRICS 4.23): two SQLite databases, with hand-computed expectations.
 
   python3 spec/tools/mcode_fixtures.py [FIXTURES_DIR]
 

@@ -138,6 +138,7 @@ public sealed class HistoryServiceTests : IDisposable
         QoderCliRoot: _temp.Combine(".qoder"),
         CodeBuddyCodeRoot: _temp.Combine(".codebuddy"),
         OpenBitFunRoot: _temp.Combine(".openbitfun"),
+        CommandCodeRoot: _temp.Combine(".commandcode"));
         MCodeRoot: _temp.Combine(".minimax"));
 
     private string WriteClaude(string relative, long ms, string id, long output) =>

@@ -181,6 +181,8 @@ struct AgentProcessRules: Sendable {
         // OpenBitFun's command-line edition and the desktop app's own executable, whose process runs the agent runtime
         // and makes the model calls: the whole app tree counts.
         if name == "openbitfun" || name == "openbitfun-desktop" { return .openbitfun }
+        // Every link of the npm package (`cmd`, `cmdc`, `command-code`, `commandcode`) starts its `dist/index.mjs`.
+        if script.contains("/node_modules/command-code/dist/") { return .commandCode }
         // MiniMax Code CLI wrapper, JS process.title, and Node scripts for `@minimax-ai/code` / `@minimax-ai/code-acp`.
         if name == "mcode" || name == "minimax-code"
             || script.contains("/@minimax-ai/code/") || script.contains("/@minimax-ai/code-acp/") {

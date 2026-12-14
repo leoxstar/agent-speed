@@ -87,25 +87,49 @@ enum TranscriptLocations {
         return roots.filter { seen.insert(TranscriptDiscovery.normalizedRoot($0.standardizedFileURL.path)).inserted }
     }
 
-    /// Antigravity's automatic stores (METRICS 2, 4.8): the native ones (CLI, desktop app and IDE extensions, IDE 2.x),
-    /// which no environment variable moves, then T3 Code's.
+    /// Antigravity's automatic folders (METRICS 2, 4.8): the native stores (CLI, desktop app and IDE extensions, IDE
+    /// 2.x), which no environment variable moves, then T3 Code's, then Orca's session folder.
     static var defaultAntigravityStores: [URL] {
         antigravityStores(environment: ProcessInfo.processInfo.environment, home: home)
     }
 
     /// The native stores of `<home>/.gemini`, then `<t3>/userdata/providers/antigravity/<instance>/antigravity-acp` for
-    /// every real (not symlinked) instance folder whose store has a `conversations` folder, in ordinal order.
+    /// every real (not symlinked) instance folder whose store has a `conversations` folder, in ordinal order, then
+    /// Orca's session folder, whether or not it exists.
     static func antigravityStores(environment: [String: String], home: URL) -> [URL] {
         let gemini = home.appendingPathComponent(".gemini", isDirectory: true)
-        let native = ["antigravity-cli", "antigravity", "antigravity-ide"].map { gemini.appendingPathComponent($0, isDirectory: true) }
-        guard let t3 = t3CodeHome(environment: environment, home: home.path) else { return native }
-        let providers = URL(fileURLWithPath: t3, isDirectory: true)
-            .appendingPathComponent("userdata/providers/antigravity", isDirectory: true)
-        let stores = subdirectories(of: providers)
-            .sorted { $0.unicodeScalars.lexicographicallyPrecedes($1.unicodeScalars) }
-            .map { providers.appendingPathComponent($0, isDirectory: true).appendingPathComponent("antigravity-acp", isDirectory: true) }
-            .filter { isDirectory($0.appendingPathComponent("conversations", isDirectory: true).path) }
-        return native + stores
+        var stores = ["antigravity-cli", "antigravity", "antigravity-ide"].map { gemini.appendingPathComponent($0, isDirectory: true) }
+        if let t3 = t3CodeHome(environment: environment, home: home.path) {
+            let providers = URL(fileURLWithPath: t3, isDirectory: true)
+                .appendingPathComponent("userdata/providers/antigravity", isDirectory: true)
+            stores += subdirectories(of: providers)
+                .sorted { $0.unicodeScalars.lexicographicallyPrecedes($1.unicodeScalars) }
+                .map { providers.appendingPathComponent($0, isDirectory: true).appendingPathComponent("antigravity-acp", isDirectory: true) }
+                .filter { isDirectory($0.appendingPathComponent("conversations", isDirectory: true).path) }
+        }
+        return stores + [home.appendingPathComponent(orcaSessionsFolder, isDirectory: true)]
+    }
+
+    /// Whether a folder is Orca's session folder, one root whose slots are stores (METRICS 4.8). Only the automatic
+    /// entry reads it so: a user location naming it is a store.
+    static func isOrcaSessions(_ folder: String) -> Bool {
+        TranscriptDiscovery.normalizedRoot(folder).hasSuffix("/" + orcaSessionsFolder)
+    }
+
+    /// Whether a store is a slot of an Orca session folder, by the names of the folders above it however its root was
+    /// given: `agy-sessions`, or `sessions` inside `.gemini` (METRICS 4.8).
+    static func isOrcaSlot(_ store: String) -> Bool {
+        let parent = (store as NSString).deletingLastPathComponent
+        switch (parent as NSString).lastPathComponent {
+        case "agy-sessions": return true
+        case "sessions": return ((parent as NSString).deletingLastPathComponent as NSString).lastPathComponent == ".gemini"
+        default: return false
+        }
+    }
+
+    /// The root an automatic folder names: Orca's session folder itself, a store its `conversations` folder.
+    static func antigravityRoot(_ folder: URL) -> URL {
+        isOrcaSessions(folder.path) ? folder : antigravityConversations(folder)
     }
 
     /// T3 Code's base folder `<t3>` (METRICS 4.8): `$T3CODE_HOME` trimmed, `~` alone or a leading `~/` or `~\` meaning
@@ -136,9 +160,12 @@ enum TranscriptLocations {
         return !(store as NSString).lastPathComponent.hasSuffix("-backup")
     }
 
-    /// `config/config.json` in the folder that holds an Antigravity store (EXECUTION-MODES, Configured values).
-    static func antigravityConfig(ofRoot conversations: String) -> String {
-        let store = (TranscriptDiscovery.normalizedRoot(conversations) as NSString).deletingLastPathComponent
+    /// `config/config.json` in the folder that holds an Antigravity store; for Orca's session folder the home's
+    /// `.gemini`, as Orca passes agy no `--gemini-dir` (EXECUTION-MODES, Configured values; METRICS 4.8).
+    static func antigravityConfig(ofRoot root: String) -> String {
+        let root = TranscriptDiscovery.normalizedRoot(root)
+        if isOrcaSessions(root) { return root.dropLast(orcaSessionsFolder.count) + ".gemini/config/config.json" }
+        let store = (root as NSString).deletingLastPathComponent
         return ((store as NSString).deletingLastPathComponent as NSString).appendingPathComponent("config/config.json")
     }
 
@@ -168,11 +195,21 @@ enum TranscriptLocations {
     }
 
     static func codebuddyCodeConfigFolder(environment: [String: String], home: URL) -> URL {
-        if let value = environment["CODEBUDDY_CONFIG_DIR"],
-           value.unicodeScalars.contains(where: { !JSONScanner.isPythonWhitespace($0.value) }) {
+        if let value = visibleValue(environment["CODEBUDDY_CONFIG_DIR"]) {
             return URL(fileURLWithPath: value, isDirectory: true)
         }
         return home.appendingPathComponent(".codebuddy", isDirectory: true)
+    }
+
+    /// Command Code's `projects` folder (METRICS 4.22): `<home>/.commandcode/projects`, with `<home>` = `$HOME` when it
+    /// is not blank, used as it is, else the home folder. No variable of Command Code's own moves it.
+    static var defaultCommandCodeRoot: URL {
+        commandCodeRoot(environment: ProcessInfo.processInfo.environment, home: home)
+    }
+
+    static func commandCodeRoot(environment: [String: String], home: URL) -> URL {
+        let base = visibleValue(environment["HOME"]).map { URL(fileURLWithPath: $0, isDirectory: true) } ?? home
+        return base.appendingPathComponent(".commandcode/projects", isDirectory: true)
     }
 
     /// The data folder whose `projects` folder is `root`: a WorkBuddy source is detected when it exists.
@@ -214,7 +251,7 @@ enum TranscriptLocations {
         DevinPaths.automaticRoots(environment: ProcessInfo.processInfo.environment, home: home.path)
     }
 
-    /// MiniMax Code's automatic root (METRICS 2, 4.22): `v2/sqlite/runtime-state.sqlite`.
+    /// MiniMax Code's automatic root (METRICS 2, 4.23): `v2/sqlite/runtime-state.sqlite`.
     static var defaultMCodeRoots: [MCodeRoot] {
         MCodePaths.automaticRoots(environment: ProcessInfo.processInfo.environment, home: home.path)
     }
@@ -237,7 +274,8 @@ enum TranscriptLocations {
         folder.lastPathComponent == "sessions" ? folder : folder.appendingPathComponent("sessions", isDirectory: true)
     }
 
-    /// Default roots of a family; Gemini CLI has two, omp one per profile, Antigravity one per store.
+    /// Default roots of a family; Gemini CLI has two, omp one per profile, Antigravity one per store and Orca's session
+    /// folder.
     static func defaultRoots(for family: TranscriptFamily) -> [URL] {
         switch family {
         case .codex: [defaultCodexRoot]
@@ -245,7 +283,7 @@ enum TranscriptLocations {
         case .dsh: [defaultDshRoot]
         case .gemini: defaultGeminiRoots
         case .omp: defaultOmpRoots
-        case .antigravity: defaultAntigravityStores.map(antigravityConversations)
+        case .antigravity: defaultAntigravityStores.map(antigravityRoot)
         case .workbuddy: [workbuddyProjects(defaultWorkBuddyDataFolder)]
         case .workbuddyAi: [workbuddyProjects(defaultWorkBuddyAiDataFolder)]
         case .kimi: [defaultKimiRoot]
@@ -254,13 +292,26 @@ enum TranscriptLocations {
         case .droid: [defaultDroidRoot]
         case .qoderCli: defaultQoderCliRoots
         case .codebuddyCode: [defaultCodebuddyCodeConfigFolder.appendingPathComponent("projects", isDirectory: true)]
+        case .commandCode: [defaultCommandCodeRoot]
         }
     }
 
     private static var home: URL { FileManager.default.homeDirectoryForCurrentUser }
 
+    /// Orca's session folder in a home (METRICS 4.8): `<data>/orca/agy-sessions`, `<data>` being Electron's app data
+    /// folder.
+    private static let orcaSessionsFolder = "Library/Application Support/orca/agy-sessions"
+
     private static func environment(_ name: String) -> String? {
         guard let value = ProcessInfo.processInfo.environment[name], !value.isEmpty else { return nil }
+        return value
+    }
+
+    /// A variable's value unless it is unset or blank (METRICS 4.9 *Blank*).
+    private static func visibleValue(_ value: String?) -> String? {
+        guard let value, value.unicodeScalars.contains(where: { !JSONScanner.isPythonWhitespace($0.value) }) else {
+            return nil
+        }
         return value
     }
 

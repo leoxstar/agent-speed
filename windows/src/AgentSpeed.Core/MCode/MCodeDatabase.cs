@@ -7,7 +7,7 @@ internal sealed record MCodeSession(string Id, string? WorkingDirectory, string?
 internal readonly record struct MCodeRow(
     long RowId, string? SessionId, string? MsgId, string? Role, long? TimeMs, MCodeMessage? Message);
 
-/// <summary>MiniMax Code's <c>runtime-state.sqlite</c>, opened read-only (METRICS 4.22): never written.</summary>
+/// <summary>MiniMax Code's <c>runtime-state.sqlite</c>, opened read-only (METRICS 4.23): never written.</summary>
 internal sealed class MCodeDatabase : IDisposable
 {
     private const double TwoTo63 = 9_223_372_036_854_775_808d;

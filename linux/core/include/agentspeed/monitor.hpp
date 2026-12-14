@@ -170,6 +170,7 @@ private:
         RootFamily family;
         std::string path;
         std::string detectionPath;
+        RootLayout layout = RootLayout::Family;
         bool enabled = false;
         bool available = false;
         bool seeded = false;

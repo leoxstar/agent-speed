@@ -20,6 +20,9 @@ enum TranscriptNames: Sendable {
     case ompSession
     /// `<uuid>.db` directly in a `conversations` folder (Antigravity).
     case antigravityDatabase
+    /// `<uuid>.db` only at `<slot>/conversations/<file>`, where `<slot>` does not end in `-backup` (Orca's session
+    /// folder, whose slots are Antigravity stores).
+    case orcaSlotDatabase
     /// `*.jsonl` not starting with `.`, only at `<slug>/<file>` and `<slug>/<dir>/subagents/<file>`; `<slug>` and
     /// `<dir>` do not start with `.` and `<slug>` is not `cloud` (WorkBuddy).
     case workbuddySession
@@ -30,6 +33,9 @@ enum TranscriptNames: Sendable {
     /// `*.jsonl` not starting with `.`, directly in the root or in a folder directly in it that does not start with `.`
     /// (Factory Droid).
     case droidSession
+    /// `<name>.jsonl` with no other `.` in the name, only at `<folder>/<file>`; `<folder>` does not start with `.`
+    /// (Command Code: its sidecars `<id>.checkpoints.jsonl` and `<id>.prompts.jsonl` are not transcripts).
+    case commandCodeSession
 
     func matches(_ name: String) -> Bool {
         switch self {
@@ -43,7 +49,11 @@ enum TranscriptNames: Sendable {
             return name.hasSuffix(".jsonl") || name.hasSuffix(".json")
         case .ompSession, .workbuddySession, .piSession, .droidSession:
             return name.hasSuffix(".jsonl") && !name.hasPrefix(".")
-        case .antigravityDatabase:
+        case .commandCodeSession:
+            guard name.hasSuffix(".jsonl") else { return false }
+            let base = name.dropLast(".jsonl".count)
+            return !base.isEmpty && !base.contains(".")
+        case .antigravityDatabase, .orcaSlotDatabase:
             return Self.isConversationDatabase(name)
         case .dshSession:
             let prefix = "session.v"
@@ -62,10 +72,12 @@ enum TranscriptNames: Sendable {
         case .geminiSession: depth == 2 || depth == 3
         case .ompSession: depth >= 1
         case .antigravityDatabase: depth == 0
+        case .orcaSlotDatabase: depth == 2
         case .workbuddySession: depth == 1 || depth == 3
         case .kimiSession: depth == 4
         case .grokBuildSession: depth == 2
         case .droidSession: depth <= 1
+        case .commandCodeSession: depth == 1
         case .jsonl, .codexSession, .dshSession, .piSession: true
         }
     }
@@ -83,6 +95,8 @@ enum TranscriptNames: Sendable {
             return !name.hasPrefix(".")
         case .antigravityDatabase:
             return false
+        case .orcaSlotDatabase:
+            return depth == 0 ? !name.hasSuffix("-backup") : depth == 1 && name == "conversations"
         case .workbuddySession:
             switch depth {
             case 0: return !name.hasPrefix(".") && name != "cloud"
@@ -94,7 +108,7 @@ enum TranscriptNames: Sendable {
             return depth < 4 && (depth != 2 || name == "agents") && !name.hasPrefix(".")
         case .grokBuildSession:
             return depth < 2 && !name.hasPrefix(".")
-        case .droidSession:
+        case .droidSession, .commandCodeSession:
             return depth == 0 && !name.hasPrefix(".")
         case .jsonl, .codexSession, .dshSession:
             return true
@@ -112,6 +126,8 @@ enum TranscriptNames: Sendable {
                 && !components.contains { $0.hasPrefix(".") }
         case .antigravityDatabase:
             return components.count == 1
+        case .orcaSlotDatabase:
+            return components.count == 3 && components[1] == "conversations" && !components[0].hasSuffix("-backup")
         case .workbuddySession:
             let slug = components[0]
             guard !slug.hasPrefix("."), slug != "cloud" else { return false }
@@ -125,6 +141,8 @@ enum TranscriptNames: Sendable {
             return components.count <= TranscriptDiscovery.maxDepth + 1 && !components.contains { $0.hasPrefix(".") }
         case .droidSession:
             return components.count <= 2 && !components.contains { $0.hasPrefix(".") }
+        case .commandCodeSession:
+            return components.count == 2 && !components[0].hasPrefix(".")
         case .jsonl, .codexSession, .dshSession:
             return components.count <= TranscriptDiscovery.maxDepth + 1
         }

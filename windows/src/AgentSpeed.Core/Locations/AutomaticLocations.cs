@@ -9,7 +9,7 @@ public static class AutomaticLocations
     /// <summary>Every default location of the folder, in reading order.</summary>
     public static IReadOnlyList<string> All(LocationFolder folder) => folder switch
     {
-        LocationFolder.Antigravity => LiveMonitor.DefaultAntigravityStores,
+        LocationFolder.Antigravity => [.. LiveMonitor.AutomaticAntigravityRoots.Select(root => root.Path)],
         LocationFolder.WorkBuddy => [LiveMonitor.DefaultWorkBuddyFolder],
         LocationFolder.WorkBuddyAi => [LiveMonitor.DefaultWorkBuddyAiFolder],
         LocationFolder.Devin => [LiveMonitor.DefaultDevinRoot],
@@ -21,8 +21,8 @@ public static class AutomaticLocations
 
     /// <summary>
     /// What the automatic entry's row names (DESIGN 5): omp and Pi only their default root although profiles and Pi's custom
-    /// session folder are read too; Antigravity the stores found, or all three when none is; OpenClaw the state folders found,
-    /// or the default one when none is; every other source all of its defaults.
+    /// session folder are read too; Antigravity the stores and Orca session folders found, or the three native stores when none is;
+    /// OpenClaw the state folders found, or the default one when none is; every other source all of its defaults.
     /// </summary>
     public static IReadOnlyList<string> Shown(LocationFolder folder)
     {
@@ -34,9 +34,8 @@ public static class AutomaticLocations
                 return [LiveMonitor.DefaultPiRoot];
             case LocationFolder.Antigravity:
             {
-                var stores = All(folder);
-                var found = stores.Where(store => IsReadable(folder, store)).ToList();
-                return found.Count > 0 ? found : stores;
+                var found = All(folder).Where(root => IsReadable(folder, root)).ToList();
+                return found.Count > 0 ? found : [.. LiveMonitor.DefaultAntigravityStores.Take(Antigravity.AntigravityPaths.StoreNames.Length)];
             }
 
             case LocationFolder.OpenClaw:
@@ -55,7 +54,8 @@ public static class AutomaticLocations
     /// <c>*-backup</c> store never is (METRICS 4.8); a Devin folder only while it holds the CLI's database (METRICS 4.17), a Qoder
     /// IDE folder only while it holds the chat database (METRICS 4.18), a CodeBuddy Code config folder only while it holds
     /// <c>projects</c> (the CodeBuddy IDE keeps settings there too, METRICS 4.20), an OpenBitFun folder only while it is a ledger or
-    /// a home (the automatic home while it exists, METRICS 4.21).
+    /// a home (the automatic home while it exists, METRICS 4.21), a Command Code config folder only while it holds <c>projects</c>
+    /// (DESIGN 5).
     /// </summary>
     public static bool IsReadable(LocationFolder folder, string path)
     {
@@ -77,9 +77,9 @@ public static class AutomaticLocations
             return Qoder.QoderPaths.DatabaseOf(path) is not null;
         }
 
-        if (folder == LocationFolder.CodeBuddyCode)
+        if (folder is LocationFolder.CodeBuddyCode or LocationFolder.CommandCode)
         {
-            path = WorkBuddy.CodeBuddyCodePaths.RootOf(path);
+            path = LocationRoots.User(folder, path);
         }
 
         if (folder == LocationFolder.OpenBitFun)

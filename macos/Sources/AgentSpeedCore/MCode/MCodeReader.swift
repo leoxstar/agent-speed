@@ -1,6 +1,6 @@
 import Foundation
 
-/// The live state of one MiniMax Code database (METRICS 4.22): its sessions as agents, read incrementally by `id`.
+/// The live state of one MiniMax Code database (METRICS 4.23): its sessions as agents, read incrementally by `id`.
 ///
 /// Not thread-safe: owned by `MCodeSource` on the session queue.
 final class MCodeReader {

@@ -27,6 +27,7 @@ public enum LocationFolder
     QoderCli,
     CodeBuddyCode,
     OpenBitFun,
+    CommandCode,
     MCode,
 }
 
@@ -60,6 +61,7 @@ public static class LocationFolders
         LocationFolder.QoderCli => "qoderCli",
         LocationFolder.CodeBuddyCode => "codebuddyCode",
         LocationFolder.OpenBitFun => "openbitfun",
+        LocationFolder.CommandCode => "commandCode",
         LocationFolder.MCode => "mcode",
         _ => throw new ArgumentOutOfRangeException(nameof(folder)),
     };
@@ -106,6 +108,7 @@ public static class LocationFolders
         SourceKind.QoderCli => LocationFolder.QoderCli,
         SourceKind.CodeBuddyCode => LocationFolder.CodeBuddyCode,
         SourceKind.OpenBitFun => LocationFolder.OpenBitFun,
+        SourceKind.CommandCode => LocationFolder.CommandCode,
         SourceKind.MCode => LocationFolder.MCode,
         _ => throw new ArgumentOutOfRangeException(nameof(source)),
     };

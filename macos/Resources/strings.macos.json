@@ -594,6 +594,12 @@
     "en": "Choose OpenBitFun's openbitfun user folder, its data/token_usage folder, or the .openbitfun folder",
     "ja": "OpenBitFun の openbitfun ユーザーフォルダ、その data/token_usage フォルダ、または .openbitfun フォルダを選択"
   },
+  "mac.settings.sources.chooseCommandCode": {
+    "zh-Hant": "選擇 Command Code 的 .commandcode 資料夾或 projects 資料夾",
+    "zh-Hans": "选择 Command Code 的 .commandcode 文件夹或 projects 文件夹",
+    "en": "Choose Command Code's .commandcode folder or its projects folder",
+    "ja": "Command Code の .commandcode フォルダまたは projects フォルダを選択"
+  },
   "mac.settings.sources.chooseMcode": {
     "zh-Hant": "選擇 MiniMax Code 的 .minimax 資料夾、v2/sqlite 資料夾或 runtime-state.sqlite",
     "zh-Hans": "选择 MiniMax Code 的 .minimax 文件夹、v2/sqlite 文件夹或 runtime-state.sqlite",

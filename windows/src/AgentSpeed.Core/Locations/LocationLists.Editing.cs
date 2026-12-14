@@ -81,8 +81,9 @@ public sealed partial class LocationLists
     /// The root or database a location names, resolved: two locations are the same when their keys are equal (a WorkBuddy data
     /// folder and its <c>projects</c>, a <c>.factory</c> folder and its <c>sessions</c>, an OpenCode folder and its
     /// <c>opencode.db</c>, a Devin data folder and its <c>cli</c> folder, a Qoder IDE data folder, its <c>SharedClientCache</c> and
-    /// its <c>cache/db</c> folder, a Qoder CLI or CodeBuddy Code config folder and its <c>projects</c>, an OpenBitFun user data
-    /// folder and its <c>data/token_usage</c> folder when neither is a home, …; a Hermes home and its <c>logs</c> folder differ).
+    /// its <c>cache/db</c> folder, a Qoder CLI, CodeBuddy Code or Command Code config folder and its <c>projects</c>, an OpenBitFun
+    /// user data folder and its <c>data/token_usage</c> folder when neither is a home, …; a Hermes home and its <c>logs</c> folder
+    /// differ).
     /// </summary>
     public static string LocationKey(string path, LocationFolder folder) => folder switch
     {
@@ -104,6 +105,7 @@ public sealed partial class LocationLists
             LocationFolder.Devin => LocationRoots.Automatic(folder).Select(root => Devin.DevinRoot.Database(root).LocationKey),
             LocationFolder.Qoder => LocationRoots.Automatic(folder).Select(root => Qoder.QoderRoot.Database(root).LocationKey),
             LocationFolder.OpenBitFun => OpenBitFun.OpenBitFunPaths.AutomaticRoots().Select(root => root.LocationKey),
+            LocationFolder.Antigravity => LiveMonitor.AutomaticAntigravityRoots.Select(root => root.Folder),
             LocationFolder.MCode => LocationRoots.Automatic(folder).Select(root => MCode.MCodeRoot.Database(root).LocationKey),
             _ => LocationRoots.Automatic(folder).Select(root => LocationRoots.Named(folder, root)),
         };

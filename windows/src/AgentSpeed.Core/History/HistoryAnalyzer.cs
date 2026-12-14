@@ -77,8 +77,8 @@ internal sealed partial class HistoryAnalyzer
     private const string ZoneMeta = "timeZone";
 
     /// <summary>
-    /// The current price table version of the last complete run; when it changes, files with unpriced responses are
-    /// analysed again (METRICS 9.7).
+    /// The current price table (version and schema) of the last complete run; when it changes, files with unpriced
+    /// responses are analysed again (METRICS 9.7).
     /// </summary>
     private const string PriceVersionMeta = "priceTableVersion";
 
@@ -211,7 +211,8 @@ internal sealed partial class HistoryAnalyzer
         var startedMs = _options.NowMs();
         var zoneId = zone.Id;
         var zoneChanged = _entries.Count > 0 && !string.Equals(_store.Meta(ZoneMeta), zoneId, StringComparison.Ordinal);
-        var priceVersion = Pricing.CurrentVersion.ToString(CultureInfo.InvariantCulture);
+        var current = Pricing.Current;
+        var priceVersion = string.Create(CultureInfo.InvariantCulture, $"{current.Version} schema {current.Schema}");
         var repricing = _entries.Count > 0 && !string.Equals(_store.Meta(PriceVersionMeta), priceVersion, StringComparison.Ordinal);
         var plan = BuildPlan(locations, enabled, zoneChanged, repricing, zoneId, startedMs, cancellationToken);
         PlanHermes(plan, locations, enabled, zoneChanged, repricing, zone);
@@ -373,7 +374,7 @@ internal sealed partial class HistoryAnalyzer
     {
         var plan = new Plan();
         var seen = new HashSet<string>(PathComparer);
-        foreach (var (family, root) in Roots(locations, enabled))
+        foreach (var (family, root, naming) in Roots(locations, enabled))
         {
             if (!SafeDirectoryExists(root))
             {
@@ -381,7 +382,7 @@ internal sealed partial class HistoryAnalyzer
             }
 
             var familyName = family.ToString();
-            foreach (var file in TranscriptDiscovery.Enumerate(root, Families.Naming(family), cancellationToken, int.MaxValue))
+            foreach (var file in TranscriptDiscovery.Enumerate(root, naming, cancellationToken, int.MaxValue))
             {
                 if (!seen.Add(file.Path))
                 {
@@ -429,19 +430,20 @@ internal sealed partial class HistoryAnalyzer
     }
 
     /// <summary>Transcript roots of the enabled sources; Codex also contributes its <c>archived_sessions</c> sibling.</summary>
-    internal static IEnumerable<(RootFamily Family, string Path)> Roots(SourceLocations locations, IReadOnlySet<SourceKind> enabled)
+    internal static IEnumerable<(RootFamily Family, string Path, TranscriptNaming Naming)> Roots(
+        SourceLocations locations, IReadOnlySet<SourceKind> enabled)
     {
-        foreach (var (family, path) in locations.FileRoots())
+        foreach (var (family, path, naming) in locations.FileRoots())
         {
             if (!Families.IsEnabled(family, enabled) || path.Length == 0)
             {
                 continue;
             }
 
-            yield return (family, path);
+            yield return (family, path, naming);
             if (family == RootFamily.Codex && SourceLocations.ArchiveRootOf(path) is { Length: > 0 } archive)
             {
-                yield return (family, archive);
+                yield return (family, archive, naming);
             }
         }
     }
@@ -669,7 +671,7 @@ internal sealed partial class HistoryAnalyzer
         /// <summary>OpenBitFun's changed ledger dates, the ledgers in list order (METRICS 4.21).</summary>
         public List<PlannedOpenBitFunDate> OpenBitFunDates { get; } = [];
 
-        /// <summary>MiniMax Code's changed sessions, the databases in list order (METRICS 4.22).</summary>
+        /// <summary>MiniMax Code's changed sessions, the databases in list order (METRICS 4.23).</summary>
         public List<PlannedMCodeSession> MCodeSessions { get; } = [];
 
         /// <summary>The zone Hermes's wall times were read in; null when Hermes is not read.</summary>

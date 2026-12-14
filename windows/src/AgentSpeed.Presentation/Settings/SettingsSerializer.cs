@@ -124,6 +124,7 @@ public static class SettingsSerializer
             w.WriteBoolean("qoderCli", s.QoderCliEnabled);
             w.WriteBoolean("codebuddyCode", s.CodeBuddyCodeEnabled);
             w.WriteBoolean("openbitfun", s.OpenBitFunEnabled);
+            w.WriteBoolean("commandCode", s.CommandCodeEnabled);
             w.WriteBoolean("mcode", s.MCodeEnabled);
             // The single folders of an earlier version go back exactly as loaded, so a downgrade still finds them (METRICS 2.1).
             foreach (var (folder, path) in s.LegacyRoots)
@@ -330,6 +331,7 @@ public static class SettingsSerializer
             QoderCliEnabled = ReadBool(sources, "qoderCli", d.QoderCliEnabled),
             CodeBuddyCodeEnabled = ReadBool(sources, "codebuddyCode", d.CodeBuddyCodeEnabled),
             OpenBitFunEnabled = ReadBool(sources, "openbitfun", d.OpenBitFunEnabled),
+            CommandCodeEnabled = ReadBool(sources, "commandCode", d.CommandCodeEnabled),
             MCodeEnabled = ReadBool(sources, "mcode", d.MCodeEnabled),
             LegacyRoots = ReadLegacyRoots(sources),
             StoredLocations = root.TryGetProperty("sourceLocations", out var locations) ? LocationLists.Read(locations) : null,

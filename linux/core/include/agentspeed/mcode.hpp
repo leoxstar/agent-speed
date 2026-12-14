@@ -15,7 +15,7 @@
 #include "agentspeed/model.hpp"
 #include "agentspeed/sqlite.hpp"
 
-// METRICS 4.22: MiniMax Code (`mcode` / `@minimax-ai/code-acp`) SQLite database `v2/sqlite/runtime-state.sqlite`.
+// METRICS 4.23: MiniMax Code (`mcode` / `@minimax-ai/code-acp`) SQLite database `v2/sqlite/runtime-state.sqlite`.
 namespace agentspeed::mcode {
 
 inline constexpr std::string_view kDatabaseName = "runtime-state.sqlite";

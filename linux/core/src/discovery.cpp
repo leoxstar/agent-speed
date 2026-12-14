@@ -41,6 +41,12 @@ bool isWorkBuddyName(std::string_view name) {
     return name.size() >= 6 && name.substr(name.size() - 6) == ".jsonl" && name.front() != '.';
 }
 bool isGeminiName(std::string_view name) { return fsx::endsWithNoCase(name, ".jsonl") || fsx::endsWithNoCase(name, ".json"); }
+// `<id>.jsonl` with no other `.`: Command Code's sidecars `<id>.checkpoints.jsonl` and `<id>.prompts.jsonl` are not
+// transcripts (METRICS 4.22).
+bool isCommandCodeName(std::string_view name) {
+    constexpr std::string_view suffix = ".jsonl";
+    return name.size() > suffix.size() && name.find('.') == name.size() - suffix.size() && name.ends_with(suffix);
+}
 
 // Breadth-first listing to kMaxDepth folders below the root, links never followed.
 template <typename Include, typename Recurse>
@@ -85,11 +91,29 @@ done:
     return files;
 }
 
-std::vector<DiscoveredFile> antigravity(const std::string& conversations, std::size_t limit) {
-    std::vector<DiscoveredFile> files;
+void addDatabases(const std::string& conversations, std::vector<DiscoveredFile>& files) {
     for (const auto& e : fsx::list(conversations)) {
         if (!e.stat.regular || !paths::isAntigravityDatabaseName(e.name)) continue;
         if (const auto stamp = sqlite::stampOf(e.path)) files.push_back({e.path, stamp->length(), stamp->lastWriteNs()});
+    }
+}
+
+std::vector<DiscoveredFile> antigravity(const std::string& conversations, std::size_t limit) {
+    std::vector<DiscoveredFile> files;
+    addDatabases(conversations, files);
+    keepNewest(files, limit);
+    return files;
+}
+
+// The databases of every slot of Orca's session folder that is a folder, not a link and not a `*-backup` store, in its
+// `conversations` folder when that is not a link either.
+std::vector<DiscoveredFile> orcaSlots(const std::string& sessions, std::size_t limit) {
+    std::vector<DiscoveredFile> files;
+    for (const auto& slot : fsx::list(sessions)) {
+        const auto conversations = fsx::join(slot.path, "conversations");
+        if (slot.stat.directory && !paths::isAntigravityBackupStore(slot.path) && fsx::isPlainDirectory(conversations)) {
+            addDatabases(conversations, files);
+        }
     }
     keepNewest(files, limit);
     return files;
@@ -114,6 +138,21 @@ std::vector<DiscoveredFile> workBuddy(const std::string& root, std::size_t limit
             if (session.name.front() != '.' && fsx::isPlainDirectory(agents)) add(agents);
         }
         if (files.size() >= cap) break;
+    }
+    keepNewest(files, limit);
+    return files;
+}
+
+// Command Code: `<root>/<folder>/<id>.jsonl`, one level below the root, in folders that do not start with `.`.
+std::vector<DiscoveredFile> commandCode(const std::string& root, std::size_t limit) {
+    const auto cap = capFor(limit);
+    std::vector<DiscoveredFile> files;
+    for (const auto& folder : fsx::list(root)) {
+        if (files.size() >= cap) break;
+        if (!folder.stat.directory || folder.name.front() == '.') continue;
+        for (const auto& e : fsx::list(folder.path)) {
+            if (e.stat.regular && isCommandCodeName(e.name)) files.push_back(fileOf(e));
+        }
     }
     keepNewest(files, limit);
     return files;
@@ -222,6 +261,7 @@ bool isTranscriptName(std::string_view name, RootFamily family) {
         case RootFamily::WorkBuddyAi:
         case RootFamily::CodeBuddyCode: return isWorkBuddyName(name);
         case RootFamily::Droid: return droid::isTranscriptName(name);
+        case RootFamily::CommandCode: return isCommandCodeName(name);
         case RootFamily::Claude:
         case RootFamily::QoderCli: break;
     }
@@ -256,6 +296,7 @@ std::vector<DiscoveredFile> enumerate(const std::string& root, RootFamily family
         case RootFamily::Kimi: return harness(root, true, limit);
         case RootFamily::GrokBuild: return harness(root, false, limit);
         case RootFamily::Droid: return droidSessions(root, limit);
+        case RootFamily::CommandCode: return commandCode(root, limit);
         default: break;
     }
     auto files = walk(
@@ -263,6 +304,10 @@ std::vector<DiscoveredFile> enumerate(const std::string& root, RootFamily family
         [](const fsx::Entry&) { return true; });
     keepNewest(files, limit);
     return files;
+}
+
+std::vector<DiscoveredFile> enumerate(const std::string& root, RootFamily family, RootLayout layout, std::size_t limit) {
+    return layout == RootLayout::OrcaSlots ? orcaSlots(root, limit) : enumerate(root, family, limit);
 }
 
 bool isAcceptablePath(const std::string& root, const std::string& path, RootFamily family) {
@@ -309,6 +354,11 @@ bool isAcceptablePath(const std::string& root, const std::string& path, RootFami
             if (!droid::isTranscriptName(name)) return false;
             const auto parts = fsx::partsBelow(root, path);
             return parts && parts->size() <= 2 && noDotPart(*parts) && fsx::noLinkBelow(root, path);
+        }
+        case RootFamily::CommandCode: {
+            if (!isCommandCodeName(name)) return false;
+            const auto parts = fsx::partsBelow(root, path);
+            return parts && parts->size() == 2 && parts->front().front() != '.' && fsx::noLinkBelow(root, path);
         }
         case RootFamily::OpenCode:
         case RootFamily::ZCode:

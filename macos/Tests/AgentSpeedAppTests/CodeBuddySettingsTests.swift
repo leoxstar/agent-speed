@@ -22,8 +22,8 @@ struct CodeBuddySettingsTests {
         let settings = AppSettings(defaults: defaults)
         #expect(settings.isEnabled(.codebuddyCode) && !settings.isEnabled(.devin))
         #expect(settings.sourceLocations[.codebuddyCode] == [.automatic])
-        #expect(TranscriptFolder.allCases.suffix(3) == [.codebuddyCode, .openbitfun, .mcode]
-            && SourceKind.allCases.suffix(3) == [.codebuddyCode, .openbitfun, .mcode])
+        #expect(TranscriptFolder.allCases.suffix(4) == [.codebuddyCode, .openbitfun, .commandCode, .mcode]
+            && SourceKind.allCases.suffix(4) == [.codebuddyCode, .openbitfun, .commandCode, .mcode])
     }
 
     @Test func theAutomaticEntryNamesTheProjectsFolder() {

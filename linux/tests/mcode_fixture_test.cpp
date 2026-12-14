@@ -12,7 +12,7 @@
 #include "devin_test_support.hpp"
 #include "fixture_support.hpp"
 
-// The shared MiniMax Code fixtures (spec/fixtures/mcode, mcode-expected.json, METRICS 4.22) through the live source and
+// The shared MiniMax Code fixtures (spec/fixtures/mcode, mcode-expected.json, METRICS 4.23) through the live source and
 // the daily history, like mcode_reference.py.
 using namespace agentspeed;
 namespace fs = std::filesystem;

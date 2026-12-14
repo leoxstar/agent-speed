@@ -3,7 +3,7 @@ using AgentSpeed.Core.MCode;
 
 namespace AgentSpeed.Core.Monitoring;
 
-/// <summary>MiniMax Code (<c>mcode</c>, METRICS 4.22): one SQLite database per root of the list.</summary>
+/// <summary>MiniMax Code (<c>mcode</c>, METRICS 4.23): one SQLite database per root of the list.</summary>
 internal sealed partial class MonitorCore
 {
     private readonly List<SourceRoot> _mcodeWatchRoots = [];

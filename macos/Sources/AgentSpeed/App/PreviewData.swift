@@ -56,6 +56,7 @@ enum PreviewData {
             source(.qoderCli, speed * 0.03, TokenTotals(requests: 24, input: 960_000, output: 14_000), 1),
             source(.codebuddyCode, speed * 0.04, TokenTotals(requests: 27, input: 1_050_000, output: 19_000), 1),
             source(.openbitfun, speed * 0.03, TokenTotals(requests: 22, input: 880_000, output: 16_000), 1),
+            source(.commandCode, speed * 0.03, TokenTotals(requests: 26, input: 1_000_000, output: 18_000), 1),
             source(.mcode, speed * 0.04, TokenTotals(requests: 25, input: 950_000, output: 20_000), 1),
         ]
         // Each source's intelligence sums are its agents' (METRICS 6.9: additive over agents and sources).
@@ -212,7 +213,7 @@ enum PreviewData {
             case .deepseek: source.available = false
             case .claudeDesktop: source.enabled = false
             case .codex, .claudeCode, .opencode, .gemini, .omp, .antigravity, .workbuddy, .workbuddyAi, .zcode, .kimi, .grokBuild, .pi, .openclaw, .hermes, .droid, .devin, .qoder, .qoderCli,
-                 .codebuddyCode, .openbitfun, .mcode: return source
+                 .codebuddyCode, .openbitfun, .commandCode, .mcode: return source
             }
             source.sessionCount = 0
             source.live = .zero
@@ -283,6 +284,7 @@ enum PreviewData {
         case .qoderCli: 3
         case .codebuddyCode: 4
         case .openbitfun: 3
+        case .commandCode: 4
         case .mcode: 2
         }
     }

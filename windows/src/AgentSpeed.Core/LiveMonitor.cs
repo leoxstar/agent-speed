@@ -233,7 +233,12 @@ public sealed class LiveMonitor : IDisposable
     public static IReadOnlyList<string> DefaultOpenBitFunRoots =>
         [OpenBitFun.OpenBitFunPaths.UserFolderOf(DefaultOpenBitFunLedger), DefaultOpenBitFunHome];
 
-    /// <summary>MiniMax Code's database: <c>%MINIMAX_DATA_DIR%</c>, else <c>%MAVIS_DATA_DIR%</c>, else <c>~/.minimax</c>, then <c>v2/sqlite/runtime-state.sqlite</c> (METRICS 2, 4.22).</summary>
+    /// <summary>
+    /// Command Code's root: <c>%HOME%\.commandcode\projects</c> when <c>HOME</c> is not blank, else <c>~\.commandcode\projects</c>
+    /// (METRICS 2, 4.22).
+    /// </summary>
+    public static string DefaultCommandCodeRoot => CommandCode.CommandCodePaths.AutomaticRoot();
+    /// <summary>MiniMax Code's database: <c>%MINIMAX_DATA_DIR%</c>, else <c>%MAVIS_DATA_DIR%</c>, else <c>~/.minimax</c>, then <c>v2/sqlite/runtime-state.sqlite</c> (METRICS 2, 4.23).</summary>
     public static string DefaultMCodeDatabase => MCode.MCodePaths.AutomaticDatabase();
 
     /// <summary>The data folder the automatic MiniMax Code entry names in Settings (DESIGN 5).</summary>
@@ -243,12 +248,23 @@ public sealed class LiveMonitor : IDisposable
     public static IReadOnlyList<string> DefaultOpenClawRoots => OpenClaw.OpenClawPaths.AutomaticStateFolders();
 
     /// <summary>Native Antigravity stores, then T3 Code's (METRICS 2, 4.8).</summary>
-    public static IReadOnlyList<string> DefaultAntigravityStores =>
-        AntigravityPaths.DefaultStores(Path.Combine(UserHome, ".gemini"), T3CodeHome);
+    public static IReadOnlyList<string> DefaultAntigravityStores => AntigravityPaths.DefaultStores(AgyFolder, T3CodeHome);
 
     /// <summary>The Antigravity folders read for a setting (null: the default stores); a <c>*-backup</c> store is never read.</summary>
-    public static IReadOnlyList<string> AntigravityStores(string? setting) =>
-        AntigravityPaths.Stores(Path.Combine(UserHome, ".gemini"), setting, T3CodeHome);
+    public static IReadOnlyList<string> AntigravityStores(string? setting) => AntigravityPaths.Stores(AgyFolder, setting, T3CodeHome);
+
+    /// <summary>
+    /// The automatic Antigravity entry: the stores, then Orca's session folders, <c>%APPDATA%\orca\agy-sessions</c> and
+    /// <c>~\.gemini\sessions</c>, each one root whether or not it exists (METRICS 2, 4.8).
+    /// </summary>
+    internal static IReadOnlyList<AntigravityRoot> AutomaticAntigravityRoots => AntigravityPaths.AutomaticRoots(AgyFolder, T3CodeHome,
+        AntigravityPaths.OrcaSessionFolders(Environment.GetEnvironmentVariable, OperatingSystem.IsWindows(), OperatingSystem.IsMacOS(), UserHome));
+
+    /// <summary>agy's own config file, the configured value of Orca's chats, which run without a <c>--gemini-dir</c> (METRICS 4.8).</summary>
+    internal static string OrcaConfig => ConfiguredValues.AntigravityConfigIn(AgyFolder);
+
+    /// <summary><c>~/.gemini</c>, agy's own folder (METRICS 4.8).</summary>
+    private static string AgyFolder => Path.Combine(UserHome, ".gemini");
 
     private static string? T3CodeHome => AntigravityPaths.T3CodeHome(Environment.GetEnvironmentVariable, OperatingSystem.IsWindows(), UserHome);
 

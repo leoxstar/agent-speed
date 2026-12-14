@@ -23,8 +23,8 @@ struct OpenBitFunSettingsTests {
         #expect(settings.isEnabled(.openbitfun) && !settings.isEnabled(.devin))
         #expect(settings.sourceLocations[.openbitfun] == [.automatic])
         #expect(SourceKind.openbitfun.transcriptFolder == .openbitfun)
-        #expect(TranscriptFolder.allCases.suffix(2) == [.openbitfun, .mcode]
-                && SourceKind.allCases.suffix(2) == [.openbitfun, .mcode])
+        #expect(TranscriptFolder.allCases.suffix(3) == [.openbitfun, .commandCode, .mcode]
+            && SourceKind.allCases.suffix(3) == [.openbitfun, .commandCode, .mcode])
     }
 
     @Test func theAutomaticEntryNamesTheLedgerAndTheHome() {

@@ -1,6 +1,6 @@
 import Foundation
 
-/// One root of MiniMax Code's location list (METRICS 2.1, 4.22).
+/// One root of MiniMax Code's location list (METRICS 2.1, 4.23).
 enum MCodeRoot: Hashable, Sendable {
     /// The automatic entry's `runtime-state.sqlite` database.
     case database(String)
@@ -40,7 +40,7 @@ enum MCodeRoot: Hashable, Sendable {
     }
 }
 
-/// Where MiniMax Code (`mcode`) keeps its data (METRICS 4.22).
+/// Where MiniMax Code (`mcode`) keeps its data (METRICS 4.23).
 enum MCodePaths {
     static let databaseName = "runtime-state.sqlite"
 

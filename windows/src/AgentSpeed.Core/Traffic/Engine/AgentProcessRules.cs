@@ -318,6 +318,10 @@ internal sealed class AgentProcessRules
             return SourceKind.OpenBitFun;
         }
 
+        // Command Code's npm package, which all of its links start; a source checkout outside node_modules is not the agent.
+        if (script.Contains("/node_modules/command-code/dist/", StringComparison.Ordinal))
+        {
+            return SourceKind.CommandCode;
         // MiniMax Code CLI wrapper, JS process.title, and Node scripts for @minimax-ai/code / @minimax-ai/code-acp.
         if (name is "mcode" or "minimax-code"
             || script.Contains("/@minimax-ai/code/", StringComparison.Ordinal)

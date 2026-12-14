@@ -24,6 +24,7 @@ public enum TranscriptFolder: String, CaseIterable, Sendable {
     case qoderCli
     case codebuddyCode
     case openbitfun
+    case commandCode
     case mcode
 
     /// The sources read through this folder's list, in source order.
@@ -62,6 +63,7 @@ extension SourceKind {
         case .qoderCli: .qoderCli
         case .codebuddyCode: .codebuddyCode
         case .openbitfun: .openbitfun
+        case .commandCode: .commandCode
         case .mcode: .mcode
         }
     }

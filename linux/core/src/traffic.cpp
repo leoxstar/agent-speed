@@ -333,6 +333,8 @@ std::optional<SourceKind> matchSource(const Env& env, const Process& p, const st
     if (contains(script, "/@tencent-ai/codebuddy-code/")) return SourceKind::CodeBuddyCode;
     // The command-line edition and the desktop app's own executable, which runs the agent runtime: the whole app tree counts.
     if (name == "openbitfun" || name == "openbitfun-desktop") return SourceKind::OpenBitFun;
+    // Every link of the npm package (`cmd`, `cmdc`, `command-code`, `commandcode`) starts its `dist/index.mjs`.
+    if (contains(script, "/node_modules/command-code/dist/")) return SourceKind::CommandCode;
     if (name == "mcode" || name == "mcode-acp" || contains(script, "/@minimax-ai/code/") || contains(script, "/@minimax-ai/code-acp/")) {
         return SourceKind::MCode;
     }

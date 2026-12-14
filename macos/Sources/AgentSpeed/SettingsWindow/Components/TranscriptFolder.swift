@@ -45,6 +45,7 @@ extension TranscriptFolder {
         case .qoderCli: LiveMonitor.defaultQoderCliRoots
         case .codebuddyCode: [LiveMonitor.defaultCodebuddyCodeRoot]
         case .openbitfun: LiveMonitor.defaultOpenbitfunRoots
+        case .commandCode: [LiveMonitor.defaultCommandCodeRoot]
         case .mcode: [LiveMonitor.defaultMCodeRoot]
         }
     }
@@ -74,6 +75,7 @@ extension TranscriptFolder {
         case .qoderCli: "mac.settings.sources.chooseQoderCli"
         case .codebuddyCode: "mac.settings.sources.chooseCodebuddyCode"
         case .openbitfun: "mac.settings.sources.chooseOpenbitfun"
+        case .commandCode: "mac.settings.sources.chooseCommandCode"
         case .mcode: "mac.settings.sources.chooseMcode"
         }
     }
@@ -102,6 +104,7 @@ extension TranscriptFolder {
         case .qoderCli: "settings.sources.qoderCliHint"
         case .codebuddyCode: "settings.sources.codebuddyCodeHint"
         case .openbitfun: "settings.sources.openbitfunHint"
+        case .commandCode: "settings.sources.commandCodeHint"
         case .mcode: "settings.sources.mcodeHint"
         }
     }
@@ -134,8 +137,9 @@ extension TranscriptFolder {
     }
 
     /// The folders the automatic entry names (DESIGN 5): omp and Pi only their default root although profiles and Pi's
-    /// custom session folder are read too; Antigravity the stores found, or all three when none is; OpenClaw the state
-    /// folders found, or `~/.openclaw` when none is; every other source all of its defaults.
+    /// custom session folder are read too; Antigravity the stores and Orca's session folder found, or the three native
+    /// stores when none is; OpenClaw the state folders found, or `~/.openclaw` when none is; every other source all of
+    /// its defaults.
     var automaticShownURLs: [URL] {
         switch self {
         case .omp:
@@ -144,12 +148,12 @@ extension TranscriptFolder {
             return [defaultURL]
         case .antigravity:
             let found = defaultURLs.filter(isReadable)
-            return found.isEmpty ? defaultURLs : found
+            return found.isEmpty ? defaultURLs.filter { !LiveMonitor.isOrcaSessionFolder($0) } : found
         case .openclaw:
             let found = defaultURLs.filter(isReadable)
             return found.isEmpty ? [defaultURL] : found
         case .codex, .claude, .dsh, .opencode, .gemini, .workbuddy, .workbuddyAi, .zcode, .kimi, .grokBuild, .hermes, .droid,
-             .devin, .qoder, .qoderCli, .codebuddyCode, .openbitfun, .mcode:
+             .devin, .qoder, .qoderCli, .codebuddyCode, .openbitfun, .commandCode, .mcode:
             return defaultURLs
         }
     }

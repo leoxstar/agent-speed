@@ -1,4 +1,5 @@
 using System.Text;
+using AgentSpeed.Core.IO;
 using AgentSpeed.Core.Locations;
 
 namespace AgentSpeed.Core.Monitoring;
@@ -51,14 +52,20 @@ internal sealed partial record SourceLocations
     /// <summary>CodeBuddy Code's <c>projects</c> folders in list order (METRICS 4.20): the automatic root, then the user locations.</summary>
     public IReadOnlyList<string> CodeBuddyCodeRoots { get; init; } = [];
 
+    /// <summary>Command Code's <c>projects</c> folders in list order (METRICS 4.22): the automatic root, then the user locations.</summary>
+    public IReadOnlyList<string> CommandCodeRoots { get; init; } = [];
+
     /// <summary>OpenBitFun's roots in list order (METRICS 4.21): the automatic ledger and home, then the user locations, each once.</summary>
     public IReadOnlyList<OpenBitFun.OpenBitFunRoot> OpenBitFunRoots { get; init; } = [];
 
-    /// <summary>MiniMax Code's roots in list order (METRICS 4.22): the automatic database and the user locations, each once.</summary>
+    /// <summary>MiniMax Code's roots in list order (METRICS 4.23): the automatic database and the user locations, each once.</summary>
     public IReadOnlyList<MCode.MCodeRoot> MCodeRoots { get; init; } = [];
 
     /// <summary>Gemini CLI's <c>settings.json</c> for each of its roots (EXECUTION-MODES); a root missing here takes the default rule.</summary>
     public IReadOnlyDictionary<string, string> GeminiSettings { get; init; } = NoSettings;
+
+    /// <summary>agy's own <c>~/.gemini/config/config.json</c>, which holds the configured value of Orca's session folders (METRICS 4.8).</summary>
+    public string OrcaConfig { get; init; } = LiveMonitor.OrcaConfig;
 
     /// <summary>One root per OpenCode database, in list order.</summary>
     public IReadOnlyList<string> OpenCodeRoots => NonEmpty([OpenCodeRoot, .. MoreOpenCodeRoots]);
@@ -114,6 +121,31 @@ internal sealed partial record SourceLocations
     private static List<string> DatabaseRoots(MonitorConfiguration configuration, LocationFolder folder, Func<string, string> database) =>
         LocationPaths.UniqueDatabases(
             configuration.ListOf(folder).SelectMany(entry => entry.Path is { } path ? [path] : LocationRoots.Automatic(folder)), database);
+
+    /// <summary>
+    /// Antigravity's roots (METRICS 2, 4.8): the automatic entry's stores and Orca's session folders, every user location as a
+    /// store; each once, never a <c>*-backup</c> store.
+    /// </summary>
+    private static List<Antigravity.AntigravityRoot> AntigravityRootsOf(MonitorConfiguration configuration)
+    {
+        var roots = new List<Antigravity.AntigravityRoot>();
+        foreach (var entry in configuration.ListOf(LocationFolder.Antigravity))
+        {
+            var named = entry.Path is { } user
+                ? LiveMonitor.AntigravityStores(user).Select(Antigravity.AntigravityRoot.Store)
+                : LiveMonitor.AutomaticAntigravityRoots;
+            foreach (var root in named.Select(root => root with { Path = LocationPaths.Normalized(root.Path) }))
+            {
+                if (root.Path.Length > 0
+                    && !roots.Exists(known => known.IsSessionFolder == root.IsSessionFolder && LocationPaths.Comparer.Equals(known.Path, root.Path)))
+                {
+                    roots.Add(root);
+                }
+            }
+        }
+
+        return roots;
+    }
 
     /// <summary>
     /// Devin's roots (METRICS 2, 4.17): the automatic entry's CLI database and every user location (a folder whose database is
@@ -186,7 +218,7 @@ internal sealed partial record SourceLocations
     }
 
     /// <summary>
-    /// MiniMax Code's roots (METRICS 2, 4.22): the automatic entry's database and every user location (a folder or database
+    /// MiniMax Code's roots (METRICS 2, 4.23): the automatic entry's database and every user location (a folder or database
     /// looked up at every rediscovery), each once.
     /// </summary>
     private static List<MCode.MCodeRoot> MCodeRootsOf(MonitorConfiguration configuration)
@@ -258,13 +290,13 @@ internal sealed partial record SourceLocations
     }
 
     /// <summary>Roots in order, without empty ones, a root named twice, or one resolving to an earlier root's folder.</summary>
-    private static IEnumerable<string> Once(IEnumerable<string> roots)
+    private static IEnumerable<(string Path, TranscriptNaming Naming)> Once(IEnumerable<(string Path, TranscriptNaming Naming)> roots)
     {
         var named = new HashSet<string>(LocationPaths.Comparer);
         var resolved = new HashSet<string>(LocationPaths.Comparer);
         foreach (var root in roots)
         {
-            var normalized = LocationPaths.Normalized(root);
+            var normalized = LocationPaths.Normalized(root.Path);
             if (normalized.Length > 0 && named.Add(normalized) && resolved.Add(LocationPaths.Resolved(normalized)))
             {
                 yield return root;

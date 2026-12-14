@@ -8,7 +8,7 @@
 
 #include "agentspeed/mcode.hpp"
 
-// METRICS 4.22 History, 8: MiniMax Code's part of the daily history, one entry per session.
+// METRICS 4.23 History, 8: MiniMax Code's part of the daily history, one entry per session.
 namespace agentspeed::history {
 
 struct MCodeSession {

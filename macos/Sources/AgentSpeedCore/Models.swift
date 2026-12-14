@@ -36,6 +36,8 @@ public enum SourceKind: String, CaseIterable, Codable, Sendable, Identifiable {
     case codebuddyCode
     /// OpenBitFun (desktop app and `openbitfun`): its usage ledger, timed by its session folders.
     case openbitfun
+    /// Command Code (`cmd`, Langbase): one transcript per session, from its CLI and its VS Code extension.
+    case commandCode
     /// MiniMax Code (`mcode` and `@minimax-ai/code-acp`): its `runtime-state.sqlite` database.
     case mcode
 
@@ -442,7 +444,7 @@ public struct MonitorConfiguration: Equatable, Sendable {
     /// Every source's location list (METRICS 2.1); a source without one reads its automatic roots.
     public var locations: SourceLocations
     /// Tests: replaces the automatic roots of a family that are otherwise derived from the environment and the home
-    /// folder (omp `sessions` roots, Antigravity store folders, WorkBuddy data folders).
+    /// folder (omp `sessions` roots, Antigravity store folders and Orca's session folder, WorkBuddy data folders).
     var automaticRoots: [TranscriptFamily: [URL]] = [:]
     /// Tests: the environment and home folder Pi's automatic roots are derived from, instead of the process's own.
     var piHome: PiHome?
@@ -486,6 +488,7 @@ public struct MonitorConfiguration: Equatable, Sendable {
         qoderCliRoot: URL? = nil,
         codebuddyCodeRoot: URL? = nil,
         openbitfunRoot: URL? = nil,
+        commandCodeRoot: URL? = nil,
         mcodeRoot: URL? = nil
     ) {
         self.enabledSources = enabledSources
@@ -495,7 +498,8 @@ public struct MonitorConfiguration: Equatable, Sendable {
             (.omp, ompRoot), (.antigravity, antigravityRoot), (.workbuddy, workbuddyRoot), (.workbuddyAi, workbuddyAiRoot),
             (.zcode, zcodeRoot), (.kimi, kimiRoot), (.grokBuild, grokBuildRoot), (.pi, piRoot), (.openclaw, openclawRoot),
             (.hermes, hermesRoot), (.droid, droidRoot), (.devin, devinRoot), (.qoder, qoderRoot), (.qoderCli, qoderCliRoot),
-            (.codebuddyCode, codebuddyCodeRoot), (.openbitfun, openbitfunRoot), (.mcode, mcodeRoot),
+            (.codebuddyCode, codebuddyCodeRoot), (.openbitfun, openbitfunRoot), (.commandCode, commandCodeRoot),
+            (.mcode, mcodeRoot),
         ]
         for case let (folder, url?) in single { self.locations[folder] = [.path(url.path)] }
     }

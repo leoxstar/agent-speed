@@ -1,7 +1,7 @@
 #include "agentspeed/mcode_source.hpp"
 #include "agentspeed/monitor.hpp"
 
-// MiniMax Code (METRICS 4.22): one SQLite database per root of the list.
+// MiniMax Code (METRICS 4.23): one SQLite database per root of the list.
 namespace agentspeed {
 
 void Monitor::initMCode() {

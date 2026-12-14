@@ -8,7 +8,7 @@ using AgentSpeed.Core.Parsing;
 namespace AgentSpeed.Core.Tests;
 
 /// <summary>
-/// The shared MiniMax Code fixtures (<c>spec/fixtures/mcode</c>, <c>mcode-expected.json</c>, METRICS 4.22) through the live source
+/// The shared MiniMax Code fixtures (<c>spec/fixtures/mcode</c>, <c>mcode-expected.json</c>, METRICS 4.23) through the live source
 /// and the daily history, like <c>mcode_reference.py</c>.
 /// </summary>
 public sealed class MCodeFixtureTests : IDisposable

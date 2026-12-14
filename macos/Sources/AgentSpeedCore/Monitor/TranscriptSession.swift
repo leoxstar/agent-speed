@@ -62,6 +62,8 @@ final class TranscriptSession {
         var family: TranscriptFamily
         var path: String
         var canonicalPath: String
+        /// The layout of its transcripts: its family's, or for Orca's session folder that of its slots (METRICS 4.8).
+        var names: TranscriptNames
         var enabled: Bool
         var available: Bool
         /// False for roots that are never read (an Antigravity `*-backup` store).
@@ -128,7 +130,7 @@ final class TranscriptSession {
     /// OpenBitFun's ledgers and session folders, when that source is enabled (METRICS 4.21).
     let openbitfun: OpenBitFunSource?
     private var openbitfunLinks: [String: String] = [:]
-    /// MiniMax Code's `runtime-state.sqlite` databases, when that source is enabled (METRICS 4.22).
+    /// MiniMax Code's `runtime-state.sqlite` databases, when that source is enabled (METRICS 4.23).
     let mcode: MCodeSource?
     private var mcodeLinks: [String: String] = [:]
     /// Today's start of the last seed or rediscovery, for databases found while running.
@@ -165,8 +167,8 @@ final class TranscriptSession {
         engine = SpeedEngine(pricing: pricing)
         engine.spendSink = spendSink
         roots = configuration.allRoots().map { family, path, readable in
-            Root(family: family, path: path, canonicalPath: path, enabled: configuration.reads(family), available: false,
-                 readable: readable,
+            Root(family: family, path: path, canonicalPath: path, names: family.names(ofRoot: path),
+                 enabled: configuration.reads(family), available: false, readable: readable,
                  detectionPath: family.isWorkBuddy ? TranscriptLocations.workbuddyDataFolder(ofRoot: path) : nil)
         }
         opencode = configuration.readsOpencode ? OpencodeSourceSet(roots: configuration.resolvedOpencodeRoots) : nil
@@ -241,7 +243,7 @@ final class TranscriptSession {
                 openbitfun?.detected ?? false)
     }
 
-    /// The MiniMax Code row's path and whether a database exists now (METRICS 2.1, 4.22).
+    /// The MiniMax Code row's path and whether a database exists now (METRICS 2.1, 4.23).
     var mcodeLocation: (path: String, available: Bool) {
         let root = mcode?.displayRoot ?? ""
         return (root.isEmpty ? configuration.resolvedMCodeRoots.first?.displayFolder ?? "" : root,
@@ -698,7 +700,7 @@ final class TranscriptSession {
     }
 
     private func scan(_ root: Root) -> [String] {
-        var index = indexes[root.path] ?? DirectoryIndex(root: root.path, names: root.family.names)
+        var index = indexes[root.path] ?? DirectoryIndex(root: root.path, names: root.names)
         let paths = index.scan()
         indexes[root.path] = index
         return paths
@@ -1154,12 +1156,12 @@ final class TranscriptSession {
     private func localPath(forCanonical changed: String) -> (String, Root)? {
         for root in roots where root.enabled && root.available {
             let path = root.family.transcriptPath(forChanged: changed)
-            guard root.family.names.matches((path as NSString).lastPathComponent) else { continue }
+            guard root.names.matches((path as NSString).lastPathComponent) else { continue }
             let prefix = root.canonicalPath == "/" ? "/" : root.canonicalPath + "/"
             guard path.hasPrefix(prefix) else { continue }
             let relative = path.dropFirst(prefix.count)
             let components = relative.split(separator: "/", omittingEmptySubsequences: true)
-            guard !components.isEmpty, root.family.names.accepts(relativeComponents: components),
+            guard !components.isEmpty, root.names.accepts(relativeComponents: components),
                   !relative.contains("/../") else { return nil }
             let localPrefix = root.path == "/" ? "/" : root.path + "/"
             return (localPrefix + relative, root)

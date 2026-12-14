@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import AgentSpeedCore
 
-/// The shared MiniMax Code fixtures (`spec/fixtures/mcode`, `mcode-expected.json`, METRICS 4.22) through the live source
+/// The shared MiniMax Code fixtures (`spec/fixtures/mcode`, `mcode-expected.json`, METRICS 4.23) through the live source
 /// and the daily history.
 @Suite("MCode fixtures")
 struct MCodeFixtureTests {

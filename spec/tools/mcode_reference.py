@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reference reader for MiniMax Code / mcode (METRICS 4.22): v2/sqlite/runtime-state.sqlite.
+"""Reference reader for MiniMax Code / mcode (METRICS 4.23): v2/sqlite/runtime-state.sqlite.
 
 Speed, history days and pricing are left to reference.py. `collect` reads a list of locations completely (the
 history rule); `since_ms` gives the startup read of `--dump-today` instead.
@@ -67,7 +67,7 @@ def text_value(raw):
 
 
 def automatic_data_dir(env=None, home=None):
-    """The automatic MiniMax data directory (METRICS 4.22)."""
+    """The automatic MiniMax data directory (METRICS 4.23)."""
     env = os.environ if env is None else env
     home = home or os.path.expanduser("~")
     for name in ("MINIMAX_DATA_DIR", "MAVIS_DATA_DIR"):

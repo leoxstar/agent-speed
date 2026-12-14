@@ -20,7 +20,7 @@ internal sealed class MCodeUpdate
     public bool Changed => Responses.Count > 0 || Agents.Count > 0 || Removed.Count > 0;
 }
 
-/// <summary>Live reader for one MiniMax Code database (METRICS 4.22), incremental by <c>id</c>.</summary>
+/// <summary>Live reader for one MiniMax Code database (METRICS 4.23), incremental by <c>id</c>.</summary>
 internal sealed class MCodeReader(string path, SessionClaims claims, int position)
 {
     private const int EmittedLimit = 4096;

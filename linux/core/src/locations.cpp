@@ -9,6 +9,7 @@
 #include <set>
 
 #include "agentspeed/codebuddy.hpp"
+#include "agentspeed/commandcode.hpp"
 #include "agentspeed/droid.hpp"
 #include "agentspeed/fs_util.hpp"
 #include "agentspeed/hermes.hpp"
@@ -116,6 +117,7 @@ RootFamily familyOf(SourceKind source) {
         case SourceKind::QoderCli: return RootFamily::QoderCli;
         case SourceKind::CodeBuddyCode: return RootFamily::CodeBuddyCode;
         case SourceKind::OpenBitFun: return RootFamily::OpenBitFun;
+        case SourceKind::CommandCode: return RootFamily::CommandCode;
         case SourceKind::MCode: return RootFamily::MCode;
         default: return RootFamily::Claude;
     }
@@ -325,6 +327,15 @@ std::vector<std::string> antigravityAutomaticStores(const Environment& environme
     return stores;
 }
 
+std::string orcaDataFolder(const Environment& environment, const std::string& home) {
+    const auto data = trimSpaces(environment("XDG_CONFIG_HOME").value_or(""));
+    return data.empty() ? fsx::join(home, ".config") : data;
+}
+
+std::string orcaSessionFolder(const Environment& environment, const std::string& home) {
+    return fsx::join(orcaDataFolder(environment, home), "orca/agy-sessions");
+}
+
 std::string antigravityDatabaseOf(const std::string& path) {
     return fsx::endsWithNoCase(path, ".db-wal") ? path.substr(0, path.size() - 4) : path;
 }
@@ -373,6 +384,7 @@ std::string SourceLocations::defaultRoot(SourceKind source, const Environment& e
         case RootFamily::QoderCli: return qoder::cliRoots(environment, home).front();
         case RootFamily::CodeBuddyCode: return codebuddy::automaticRoot(environment, home);
         case RootFamily::OpenBitFun: return openbitfun::automatic(environment, home).ledger;
+        case RootFamily::CommandCode: return commandcode::automaticRoot(environment, home);
         case RootFamily::MCode: return mcode::automaticDataDir(environment, home);
     }
     return {};

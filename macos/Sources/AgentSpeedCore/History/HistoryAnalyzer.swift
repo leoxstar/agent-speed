@@ -15,8 +15,8 @@ final class HistoryAnalyzer {
     /// 11: Grok Build reasoning counted apart from its output (METRICS 4.12).
     /// 12: the measured attempts of WorkBuddy calls (METRICS 4.9), which change their duration and `firstMs`.
     static let analysisVersion: Int64 = 12
-    /// The current price table version of the last complete run; when it changes, files with unpriced responses are
-    /// analysed again (METRICS 9.7).
+    /// The current price table (`PriceTable.identity`) of the last complete run; when it changes, files with unpriced
+    /// responses are analysed again (METRICS 9.7).
     static let priceVersionKey = "priceTableVersion"
     static let opencodeFamily = "opencode"
     static let openclawFamily = "openclaw"
@@ -100,7 +100,7 @@ final class HistoryAnalyzer {
     private let qoderPlanner = QoderHistoryPlanner()
     /// OpenBitFun's ledgers and sessions as last read by this analyser (METRICS 4.21 *History*).
     private let openbitfunPlanner = OpenBitFunHistoryPlanner()
-    /// MiniMax Code's databases as last read by this analyser (METRICS 4.22 *History*).
+    /// MiniMax Code's databases as last read by this analyser (METRICS 4.23 *History*).
     private let mcodePlanner = MCodeHistoryPlanner()
     /// Bumped whenever performance records are written.
     private(set) var perfVersion = 0
@@ -242,7 +242,7 @@ final class HistoryAnalyzer {
         for (family, root) in Self.roots(configuration) {
             guard TranscriptDiscovery.isAvailable(root: root) else { continue }
             // The daily history has no file-count limit (METRICS 8).
-            var index = indexes[root] ?? DirectoryIndex(root: root, names: family.names, maxCandidates: .max)
+            var index = indexes[root] ?? DirectoryIndex(root: root, names: family.names(ofRoot: root), maxCandidates: .max)
             let paths = index.scan()
             indexes[root] = index
             for path in paths where seen.insert(path).inserted {
@@ -522,7 +522,8 @@ final class HistoryAnalyzer {
     }
 
     /// Transcript roots of the enabled sources (both Gemini CLI roots, every omp root that is not Pi's, every readable
-    /// Antigravity store, every Pi root); Codex also contributes its `archived_sessions` sibling.
+    /// Antigravity store and Orca's session folder, every Pi root); Codex also contributes its `archived_sessions`
+    /// sibling.
     static func roots(_ configuration: MonitorConfiguration) -> [(TranscriptFamily, String)] {
         var roots: [(TranscriptFamily, String)] = []
         for root in configuration.allRoots() where configuration.reads(root.family) {
@@ -549,7 +550,7 @@ final class HistoryAnalyzer {
         let zone = options.timeZone.identifier
         let storedZone = try database.meta("timeZone")
         let zoneChanged = !entries.isEmpty && storedZone != zone
-        let priceVersion = String(pricing.currentVersion)
+        let priceVersion = pricing.current.identity
         let storedPriceVersion = try database.meta(Self.priceVersionKey)
         let repricing = !entries.isEmpty && storedPriceVersion != priceVersion
         let plan = try plan(configuration: configuration, options: options, zoneChanged: zoneChanged, repricing: repricing)
@@ -825,7 +826,7 @@ final class HistoryAnalyzer {
             }
         }
 
-        // Devin, Qoder IDE and MiniMax Code: one entry per session of a database (METRICS 4.17, 4.18, 4.22).
+        // Devin, Qoder IDE and MiniMax Code: one entry per session of a database (METRICS 4.17, 4.18, 4.23).
         for (source, family, sessions) in [(SourceKind.devin, Self.devinFamily, plan.devin),
                                            (.qoder, Self.qoderFamily, plan.qoder),
                                            (.mcode, Self.mcodeFamily, plan.mcode)]

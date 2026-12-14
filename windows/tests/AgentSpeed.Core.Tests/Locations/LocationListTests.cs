@@ -38,9 +38,10 @@ public sealed class LocationListTests : IDisposable
         Assert.True(lists.IsAutomaticOnly);
         Assert.Equal([SourceKind.ClaudeCode, SourceKind.ClaudeDesktop], LocationFolder.Claude.Sources());
         Assert.All(Enum.GetValues<SourceKind>(), kind => Assert.Contains(kind, LocationFolders.Of(kind).Sources()));
-        Assert.Equal(22, LocationFolders.All.Count);
+        Assert.Equal(23, LocationFolders.All.Count);
         Assert.Equal(["codex", "claude", "dsh", "opencode", "gemini", "omp", "antigravity", "workbuddy", "workbuddyAi", "zcode", "kimi",
-            "grokBuild", "pi", "openclaw", "hermes", "droid", "devin", "qoder", "qoderCli", "codebuddyCode", "openbitfun", "mcode"], LocationFolders.All.Select(f => f.Key()));
+            "grokBuild", "pi", "openclaw", "hermes", "droid", "devin", "qoder", "qoderCli", "codebuddyCode", "openbitfun", "commandCode", "mcode"],
+            LocationFolders.All.Select(f => f.Key()));
     }
 
     [Fact]
@@ -253,7 +254,8 @@ public sealed class LocationListTests : IDisposable
         Assert.Equal(LocationPaths.Resolved(LiveMonitor.DefaultHermesRoot), lists.AutomaticKeys(LocationFolder.Hermes)[0]);
         Assert.Equal(LocationPaths.Resolved(Path.Combine(LiveMonitor.DefaultOpenCodeRoot, "opencode.db")),
             lists.AutomaticKeys(LocationFolder.OpenCode)[0]);
-        Assert.All(lists.AutomaticKeys(LocationFolder.Antigravity), key => Assert.EndsWith("conversations", key, StringComparison.Ordinal));
+        Assert.All(lists.AutomaticKeys(LocationFolder.Antigravity),
+            key => Assert.Contains(Path.GetFileName(key), new[] { "conversations", "agy-sessions", "sessions" }));
         Assert.Equal(LocationPaths.Resolved(Path.Combine(LiveMonitor.DefaultWorkBuddyFolder, "projects")),
             lists.AutomaticKeys(LocationFolder.WorkBuddy)[0]);
     }

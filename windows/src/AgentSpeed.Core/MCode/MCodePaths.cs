@@ -3,7 +3,7 @@ using AgentSpeed.Core.Locations;
 namespace AgentSpeed.Core.MCode;
 
 /// <summary>
-/// One root of MiniMax Code's location list (METRICS 2.1, 4.22): the automatic entry's database, or a user location
+/// One root of MiniMax Code's location list (METRICS 2.1, 4.23): the automatic entry's database, or a user location
 /// (a folder or database file) looked up again at every rediscovery.
 /// </summary>
 internal readonly record struct MCodeRoot(string Path, bool IsDatabase)
@@ -30,7 +30,7 @@ internal readonly record struct MCodeRoot(string Path, bool IsDatabase)
     }
 }
 
-/// <summary>Where MiniMax Code (<c>mcode</c>) keeps its sessions (METRICS 2, 4.22): <c>v2/sqlite/runtime-state.sqlite</c>.</summary>
+/// <summary>Where MiniMax Code (<c>mcode</c>) keeps its sessions (METRICS 2, 4.23): <c>v2/sqlite/runtime-state.sqlite</c>.</summary>
 internal static class MCodePaths
 {
     public const string DatabaseName = "runtime-state.sqlite";

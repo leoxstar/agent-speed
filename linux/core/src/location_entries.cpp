@@ -46,6 +46,7 @@ std::string defaultOf(RootFamily list, const Environment& environment, const std
         case RootFamily::Qoder: return SourceLocations::defaultRoot(SourceKind::Qoder, environment, home);
         case RootFamily::QoderCli: return SourceLocations::defaultRoot(SourceKind::QoderCli, environment, home);
         case RootFamily::CodeBuddyCode: return SourceLocations::defaultRoot(SourceKind::CodeBuddyCode, environment, home);
+        case RootFamily::CommandCode: return SourceLocations::defaultRoot(SourceKind::CommandCode, environment, home);
         case RootFamily::MCode: return SourceLocations::defaultRoot(SourceKind::MCode, environment, home);
         default: return {};
     }
@@ -57,7 +58,12 @@ std::vector<std::string> defaultLocations(RootFamily list, const Environment& en
     switch (list) {
         case RootFamily::Omp: return paths::ompRoots(environment, home);
         case RootFamily::Pi: return paths::piRoots(environment, home);
-        case RootFamily::Antigravity: return paths::antigravityAutomaticStores(environment, home);
+        // The stores, then Orca's session folder.
+        case RootFamily::Antigravity: {
+            auto folders = paths::antigravityAutomaticStores(environment, home);
+            folders.push_back(paths::orcaSessionFolder(environment, home));
+            return folders;
+        }
         case RootFamily::OpenClaw: return paths::openClawStateFolders(environment, home);
         // Each edition's database folder, the international edition first.
         case RootFamily::Qoder: {
@@ -90,6 +96,7 @@ std::vector<std::string> automaticShown(RootFamily list, const Environment& envi
                          [&](const std::string& path) { return isReadableLocation(list, path); });
             if (!found.empty()) return found;
             if (list == RootFamily::OpenClaw && !defaults.empty()) return {defaults.front()};
+            if (list == RootFamily::Antigravity) return paths::antigravityStores(home + "/.gemini", std::nullopt);
             return defaults;
         }
         default: return defaultLocations(list, environment, home);

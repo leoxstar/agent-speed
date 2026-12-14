@@ -694,9 +694,10 @@ public class OrbSettingsTests
     public void SourceKeysAreTheMetricsKeysInSourceOrder()
     {
         Assert.Equal(
-            ["codex", "claudeCode", "claudeDesktop", "deepseek", "opencode", "gemini", "omp", "antigravity", "workbuddy", "workbuddyAi", "zcode", "kimi", "grokBuild", "pi", "openclaw", "hermes", "droid", "devin", "qoder", "qoderCli", "codebuddyCode", "openbitfun", "mcode"],
+            ["codex", "claudeCode", "claudeDesktop", "deepseek", "opencode", "gemini", "omp", "antigravity", "workbuddy", "workbuddyAi", "zcode", "kimi", "grokBuild", "pi", "openclaw", "hermes", "droid", "devin", "qoder", "qoderCli", "codebuddyCode", "openbitfun", "commandCode", "mcode"],
             Enum.GetValues<SourceKind>().Select(OrbSources.KeyOf));
-        Assert.Equal(["qoder", "qoderCli", "codebuddyCode", "openbitfun", "mcode"], OrbSources.Of(SourceSet.Everything).ToKeys()!.TakeLast(5));
+        Assert.Equal(["devin", "qoder", "qoderCli", "codebuddyCode", "openbitfun", "commandCode", "mcode"],
+            OrbSources.Of(SourceSet.Everything).ToKeys()!.TakeLast(7));
         Assert.False(OrbSources.TryParseKey("workbuddy-ai", out _));
         Assert.False(OrbSources.TryParseKey("WorkBuddy", out _));
     }

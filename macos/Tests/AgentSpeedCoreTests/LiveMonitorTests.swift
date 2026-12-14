@@ -33,6 +33,7 @@ struct LiveMonitorTests {
             qoderRoot: directory.file("missing-qoder"),
             qoderCliRoot: directory.file("missing-qoder-cli"),
             openbitfunRoot: directory.file("missing-openbitfun"),
+            commandCodeRoot: directory.file("missing-command-code"),
             mcodeRoot: directory.file("missing-mcode")
         ))
         monitor.start()

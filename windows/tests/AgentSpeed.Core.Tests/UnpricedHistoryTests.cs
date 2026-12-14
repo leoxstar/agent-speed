@@ -41,7 +41,7 @@ public sealed class UnpricedHistoryTests : IDisposable
             Path.Combine(copy, "opencode"),
             [Path.Combine(copy, "gemini", "tmp")],
             Omp.OmpPaths.Roots(name => name == "PI_CONFIG_DIR" ? "omp" : null, macOS: false, copy),
-            Antigravity.AntigravityPaths.Stores(Path.Combine(copy, "antigravity"), null),
+            Antigravity.AntigravityPaths.AutomaticRoots(Path.Combine(copy, "antigravity"), null, []),
             WorkBuddyRoot: SourceLocations.WorkBuddyRootOf(Path.Combine(copy, "workbuddy", ".workbuddy")),
             WorkBuddyAiRoot: SourceLocations.WorkBuddyRootOf(Path.Combine(copy, "workbuddy", ".workbuddy-ai")),
             PiRoots: PiFixture.RootsIn(copy),
@@ -51,6 +51,7 @@ public sealed class UnpricedHistoryTests : IDisposable
         {
             QoderCliRoots = [QoderCliFixture.RootIn(copy)],
             CodeBuddyCodeRoots = [CodeBuddyCodeFixture.RootIn(copy)],
+            CommandCodeRoots = [CommandCodeFixture.RootIn(copy)],
         };
         var document = JsonNode.Parse(File.ReadAllText(Path.Combine(FixtureLocator.FixturesDirectory, "history-expected.json")))!;
         var pricing = document["prices"]!;

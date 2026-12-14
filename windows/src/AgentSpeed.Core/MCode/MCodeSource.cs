@@ -4,7 +4,7 @@ using AgentSpeed.Core.Parsing;
 
 namespace AgentSpeed.Core.MCode;
 
-/// <summary>Follows MiniMax Code (<c>mcode</c>) for the live monitor (METRICS 4.22).</summary>
+/// <summary>Follows MiniMax Code (<c>mcode</c>) for the live monitor (METRICS 4.23).</summary>
 internal sealed class MCodeSource(IReadOnlyList<MCodeRoot> roots, IDeduper deduper)
 {
     private readonly SessionClaims _claims = new();

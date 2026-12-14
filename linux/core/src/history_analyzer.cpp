@@ -62,6 +62,7 @@ const char* familyName(RootFamily family) {
         case RootFamily::QoderCli: return "QoderCli";
         case RootFamily::CodeBuddyCode: return "CodeBuddyCode";
         case RootFamily::OpenBitFun: return "OpenBitFun";
+        case RootFamily::CommandCode: return "CommandCode";
         case RootFamily::MCode: return "MCode";
     }
     return "?";
@@ -362,7 +363,9 @@ Report Analyzer::run(const SourceLocations& locations, const std::set<SourceKind
     const auto now = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch()).count();
     estimateSinceMs_ = static_cast<std::int64_t>(now) - kEstimateKeepMs;
     const bool zoneChanged = !entries_.empty() && store_.meta("timeZone") != zoneId;
-    const auto priceVersion = std::to_string(prices_->currentVersion());
+    // A new current table: a new version, or its version in a higher schema (METRICS 9.7).
+    const auto current = prices_->current();
+    const auto priceVersion = std::to_string(current->version()) + " schema " + std::to_string(current->schema());
     repricing_ = !entries_.empty() && store_.meta("priceTableVersion") != priceVersion;
     Work work;
     planFiles(locations, enabled, zoneChanged, work, report);
@@ -427,9 +430,10 @@ void Analyzer::planFiles(const SourceLocations& locations, const std::set<Source
         if (family == RootFamily::Codex) {
             if (const auto parent = fsx::parentOf(root); !parent.empty()) roots.push_back(fsx::join(parent, "archived_sessions"));
         }
+        const auto layout = locations.layoutOf(family, root);
         for (const auto& folder : roots) {
             if (!fsx::isDirectory(folder)) continue;
-            for (const auto& file : discovery::enumerate(folder, family, discovery::kUnlimited)) {
+            for (const auto& file : discovery::enumerate(folder, family, layout, discovery::kUnlimited)) {
                 if (!seen.insert(file.path).second) continue;
                 ++report.filesDiscovered;
                 const auto modified = family == RootFamily::Droid ? droidIdentity(file) : file.writeNs;

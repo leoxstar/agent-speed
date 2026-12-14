@@ -28,6 +28,9 @@ internal enum TranscriptNaming
     /// <summary><c>&lt;uuid&gt;.db</c> directly in a <c>conversations</c> folder (Antigravity, METRICS 4.8).</summary>
     AntigravityDatabase,
 
+    /// <summary><c>&lt;slot&gt;/conversations/&lt;uuid&gt;.db</c> for every slot of an Orca session folder (Antigravity, METRICS 4.8).</summary>
+    AntigravitySlots,
+
     /// <summary><c>&lt;slug&gt;/*.jsonl</c> and <c>&lt;slug&gt;/&lt;dir&gt;/subagents/*.jsonl</c> (WorkBuddy, METRICS 4.9).</summary>
     WorkBuddySession,
     ZCodeDatabase,
@@ -55,7 +58,9 @@ internal enum TranscriptNaming
     /// <summary>OpenBitFun's ledger files and session documents below a ledger or a home's <c>projects</c> (METRICS 4.21); not enumerated.</summary>
     OpenBitFunFiles,
 
-    /// <summary><c>runtime-state.sqlite</c> and its WAL in one folder (MiniMax Code, METRICS 4.22); not enumerated.</summary>
+    /// <summary><c>&lt;folder&gt;/&lt;session id&gt;.jsonl</c> exactly one folder below the root, nothing starting with <c>.</c> (Command Code, METRICS 4.22).</summary>
+    CommandCodeSession,
+    /// <summary><c>runtime-state.sqlite</c> and its WAL in one folder (MiniMax Code, METRICS 4.23); not enumerated.</summary>
     MCodeDatabase,
 }
 
@@ -82,9 +87,10 @@ internal static class TranscriptDiscovery
             TranscriptNaming.KimiSession => fileName.SequenceEqual("wire.jsonl"),
             TranscriptNaming.GrokBuildSession => fileName.SequenceEqual("updates.jsonl"),
             TranscriptNaming.OmpSession or TranscriptNaming.PiSession => Omp.OmpDiscovery.IsSessionFileName(fileName),
-            TranscriptNaming.AntigravityDatabase => Antigravity.AntigravityPaths.IsDatabaseName(fileName),
+            TranscriptNaming.AntigravityDatabase or TranscriptNaming.AntigravitySlots => Antigravity.AntigravityPaths.IsDatabaseName(fileName),
             TranscriptNaming.WorkBuddySession => WorkBuddy.WorkBuddyDiscovery.IsSessionFileName(fileName),
             TranscriptNaming.DroidSession => Droid.DroidPaths.IsTranscriptName(fileName),
+            TranscriptNaming.CommandCodeSession => CommandCode.CommandCodePaths.IsTranscriptName(fileName),
             _ => fileName.EndsWith(".jsonl", StringComparison.OrdinalIgnoreCase),
         };
 
@@ -133,9 +139,9 @@ internal static class TranscriptDiscovery
             return Omp.OmpDiscovery.Enumerate(root, limit, cancellationToken, flat: naming == TranscriptNaming.PiSession);
         }
 
-        if (naming == TranscriptNaming.AntigravityDatabase)
+        if (naming is TranscriptNaming.AntigravityDatabase or TranscriptNaming.AntigravitySlots)
         {
-            return Antigravity.AntigravityDiscovery.Enumerate(root, limit);
+            return Antigravity.AntigravityDiscovery.Enumerate(root, limit, slots: naming == TranscriptNaming.AntigravitySlots);
         }
 
         if (naming == TranscriptNaming.WorkBuddySession)
@@ -151,6 +157,11 @@ internal static class TranscriptDiscovery
         if (naming == TranscriptNaming.DroidSession)
         {
             return Droid.DroidDiscovery.Enumerate(root, limit, cancellationToken);
+        }
+
+        if (naming == TranscriptNaming.CommandCodeSession)
+        {
+            return CommandCode.CommandCodeDiscovery.Enumerate(root, limit, cancellationToken);
         }
 
         var scanCap = limit == int.MaxValue ? int.MaxValue : MaxScannedEntries;
@@ -220,9 +231,9 @@ internal static class TranscriptDiscovery
             return Omp.OmpDiscovery.IsSessionPath(root, path, flat: naming == TranscriptNaming.PiSession);
         }
 
-        if (naming == TranscriptNaming.AntigravityDatabase)
+        if (naming is TranscriptNaming.AntigravityDatabase or TranscriptNaming.AntigravitySlots)
         {
-            return Antigravity.AntigravityDiscovery.IsDatabasePath(root, path);
+            return Antigravity.AntigravityDiscovery.IsDatabasePath(root, path, slots: naming == TranscriptNaming.AntigravitySlots);
         }
 
         if (naming == TranscriptNaming.WorkBuddySession)
@@ -238,6 +249,11 @@ internal static class TranscriptDiscovery
         if (naming == TranscriptNaming.DroidSession)
         {
             return Droid.DroidDiscovery.IsSessionPath(root, path);
+        }
+
+        if (naming == TranscriptNaming.CommandCodeSession)
+        {
+            return CommandCode.CommandCodeDiscovery.IsSessionPath(root, path);
         }
 
         if (!IsTranscriptName(System.IO.Path.GetFileName(path.AsSpan()), naming))

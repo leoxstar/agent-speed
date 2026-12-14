@@ -1,7 +1,7 @@
 import Foundation
 import SQLite3
 
-/// MiniMax Code's `runtime-state.sqlite`, opened read-only (METRICS 4.22): never written, never given a `-wal` or `-shm`.
+/// MiniMax Code's `runtime-state.sqlite`, opened read-only (METRICS 4.23): never written, never given a `-wal` or `-shm`.
 final class MCodeDatabase {
     struct Session: Equatable, Sendable {
         var id: String

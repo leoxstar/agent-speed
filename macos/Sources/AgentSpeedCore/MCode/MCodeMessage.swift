@@ -152,7 +152,7 @@ struct MCodeMessage: Equatable, Sendable {
     }
 }
 
-/// One MiniMax Code response as METRICS 4.22 defines it.
+/// One MiniMax Code response as METRICS 4.23 defines it.
 enum MCodeCalls {
     static func key(session: String, rowId: Int64, columnMsgId: String?, message: MCodeMessage) -> String {
         if let canonical = message.canonicalMessageId { return "mcode:canonical:" + canonical }

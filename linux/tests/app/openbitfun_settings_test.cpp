@@ -39,7 +39,7 @@ protected:
 
 }  // namespace
 
-TEST_F(OpenBitFunSettings, TheSourceSitsLastWithItsOwnListAndCaption) {
+TEST_F(OpenBitFunSettings, TheSourceSitsAfterCodeBuddyCodeWithItsOwnListAndCaption) {
     {
         QSettings settings;
         settings.setValue(QStringLiteral("sources/disabled"), QStringList{QStringLiteral("hermes")});

@@ -104,6 +104,7 @@ bool Monitor::familyEnabled(RootFamily family) const {
         case RootFamily::QoderCli: return e.contains(SourceKind::QoderCli);
         case RootFamily::CodeBuddyCode: return e.contains(SourceKind::CodeBuddyCode);
         case RootFamily::OpenBitFun: return e.contains(SourceKind::OpenBitFun);
+        case RootFamily::CommandCode: return e.contains(SourceKind::CommandCode);
         case RootFamily::MCode: return e.contains(SourceKind::MCode);
     }
     return false;
@@ -113,12 +114,17 @@ void Monitor::addRoot(RootFamily family, const std::string& path) {
     Root root;
     root.family = family;
     root.path = path;
+    root.layout = config_.locations.layoutOf(family, path);
     // WorkBuddy is detected by its data folder, even before `projects` exists (METRICS 2).
     root.detectionPath = (family == RootFamily::WorkBuddy || family == RootFamily::WorkBuddyAi) && !path.empty()
                              ? paths::workBuddyDataFolderOf(path)
                              : path;
     root.enabled = familyEnabled(family);
-    if (root.enabled) modeContext_.addRoot(family, path);
+    if (root.enabled && root.layout == RootLayout::OrcaSlots) {
+        modeContext_.addOrcaSessions(path, config_.locations.orcaConfig);
+    } else if (root.enabled) {
+        modeContext_.addRoot(family, path);
+    }
     roots_.push_back(std::move(root));
 }
 
@@ -221,7 +227,7 @@ void Monitor::seedRoots(std::int64_t todayStartMs) {
     for (std::size_t r = 0; r < roots_.size(); ++r) {
         auto& root = roots_[r];
         if (!root.enabled || root.seeded || !root.available) continue;
-        for (const auto& found : discovery::enumerate(root.path, root.family)) {
+        for (const auto& found : discovery::enumerate(root.path, root.family, root.layout)) {
             if (files_.contains(found.path)) continue;
             auto& file = track(r, found.path);
             if (auto plan = planInitialRead(file, found, todayStartMs)) plans.push_back(*plan);
@@ -537,7 +543,7 @@ bool Monitor::rediscover(std::int64_t nowMs, std::int64_t todayStartMs) {
         }
         std::set<std::string> seen;
         const auto root = roots_[r];
-        for (const auto& found : discovery::enumerate(root.path, root.family)) {
+        for (const auto& found : discovery::enumerate(root.path, root.family, root.layout)) {
             seen.insert(found.path);
             const auto it = files_.find(found.path);
             if (it == files_.end()) {
@@ -621,7 +627,7 @@ int Monitor::sessionCount(SourceKind kind, std::int64_t todayStartMs) const {
     if (kind == SourceKind::Qoder) return qoder_ ? qoder_->activeSessionCount(todayStartMs) : 0;
     // OpenBitFun: the sessions with a response today, sub-agents not counted (METRICS 4.21).
     if (kind == SourceKind::OpenBitFun) return openBitFun_ ? openBitFun_->activeSessionCount(todayStartMs) : 0;
-    // MiniMax Code: main sessions with a row today, sub-agents not counted (METRICS 4.22).
+    // MiniMax Code: main sessions with a row today, sub-agents not counted (METRICS 4.23).
     if (kind == SourceKind::MCode) return mcode_ ? mcode_->activeSessionCount(todayStartMs) : 0;
     if (kind == SourceKind::OpenCode || kind == SourceKind::ZCode || kind == SourceKind::OpenClaw) {
         int count = 0;

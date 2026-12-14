@@ -215,6 +215,7 @@ public sealed record AppSettings
 
     public bool OpenBitFunEnabled { get; init; } = true;
 
+    public bool CommandCodeEnabled { get; init; } = true;
     public bool MCodeEnabled { get; init; } = true;
 
     /// <summary>
@@ -355,6 +356,7 @@ public sealed record AppSettings
         SourceKind.QoderCli => QoderCliEnabled,
         SourceKind.CodeBuddyCode => CodeBuddyCodeEnabled,
         SourceKind.OpenBitFun => OpenBitFunEnabled,
+        SourceKind.CommandCode => CommandCodeEnabled,
         SourceKind.MCode => MCodeEnabled,
         _ => false,
     };
@@ -398,6 +400,7 @@ public sealed record AppSettings
         SourceKind.QoderCli => this with { QoderCliEnabled = enabled },
         SourceKind.CodeBuddyCode => this with { CodeBuddyCodeEnabled = enabled },
         SourceKind.OpenBitFun => this with { OpenBitFunEnabled = enabled },
+        SourceKind.CommandCode => this with { CommandCodeEnabled = enabled },
         SourceKind.MCode => this with { MCodeEnabled = enabled },
         _ => this,
     };

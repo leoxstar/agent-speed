@@ -57,7 +57,9 @@ internal enum RootFamily
     /// <summary>An OpenBitFun ledger or a home's <c>projects</c> folder read by <see cref="OpenBitFun.OpenBitFunSource"/>; watched only (METRICS 4.21).</summary>
     OpenBitFun,
 
-    /// <summary>The folder of a MiniMax Code database read by <see cref="MCode.MCodeSource"/>; watched only (METRICS 4.22).</summary>
+    /// <summary>A Command Code <c>projects</c> folder: one transcript per session, one folder below the root (METRICS 4.22).</summary>
+    CommandCode,
+    /// <summary>The folder of a MiniMax Code database read by <see cref="MCode.MCodeSource"/>; watched only (METRICS 4.23).</summary>
     MCode,
 }
 
@@ -69,7 +71,7 @@ internal static class Families
         [
             RootFamily.Codex, RootFamily.Claude, RootFamily.DeepSeek, RootFamily.Gemini, RootFamily.Omp, RootFamily.Antigravity,
             RootFamily.WorkBuddy, RootFamily.WorkBuddyAi, RootFamily.Kimi, RootFamily.GrokBuild, RootFamily.Pi, RootFamily.Droid,
-            RootFamily.QoderCli, RootFamily.CodeBuddyCode,
+            RootFamily.QoderCli, RootFamily.CodeBuddyCode, RootFamily.CommandCode,
         ];
 
     public static TranscriptNaming Naming(RootFamily family) => family switch
@@ -91,6 +93,7 @@ internal static class Families
         RootFamily.Devin => TranscriptNaming.DevinDatabase,
         RootFamily.Qoder => TranscriptNaming.QoderDatabase,
         RootFamily.OpenBitFun => TranscriptNaming.OpenBitFunFiles,
+        RootFamily.CommandCode => TranscriptNaming.CommandCodeSession,
         RootFamily.MCode => TranscriptNaming.MCodeDatabase,
         _ => TranscriptNaming.Jsonl,
     };
@@ -114,6 +117,7 @@ internal static class Families
         RootFamily.Droid => new Droid.DroidParser(path, deduper),
         RootFamily.QoderCli => ClaudeParser.ForQoderCli(path, deduper),
         RootFamily.CodeBuddyCode => new WorkBuddyParser(path, deduper, SourceKind.CodeBuddyCode, root),
+        RootFamily.CommandCode => new CommandCode.CommandCodeParser(path, deduper),
         _ => throw new ArgumentOutOfRangeException(nameof(family)),
     };
 
@@ -147,6 +151,7 @@ internal static class Families
         RootFamily.QoderCli => enabled.Contains(SourceKind.QoderCli),
         RootFamily.CodeBuddyCode => enabled.Contains(SourceKind.CodeBuddyCode),
         RootFamily.OpenBitFun => enabled.Contains(SourceKind.OpenBitFun),
+        RootFamily.CommandCode => enabled.Contains(SourceKind.CommandCode),
         RootFamily.MCode => enabled.Contains(SourceKind.MCode),
         _ => false,
     };
@@ -173,17 +178,19 @@ internal static class Families
         SourceKind.QoderCli => RootFamily.QoderCli,
         SourceKind.CodeBuddyCode => RootFamily.CodeBuddyCode,
         SourceKind.OpenBitFun => RootFamily.OpenBitFun,
+        SourceKind.CommandCode => RootFamily.CommandCode,
         SourceKind.MCode => RootFamily.MCode,
         _ => RootFamily.Claude,
     };
 }
 
 /// <summary>One root folder of a source family (Codex sessions, Claude projects shared by Code and Desktop, …).</summary>
-internal sealed class SourceRoot(RootFamily family, string path, bool enabled)
+/// <param name="naming">The layout of its files when it is not the family's (an Orca session folder's slots); null: the family's.</param>
+internal sealed class SourceRoot(RootFamily family, string path, bool enabled, TranscriptNaming? naming = null)
 {
     public RootFamily Family { get; } = family;
 
-    public TranscriptNaming Naming => Families.Naming(Family);
+    public TranscriptNaming Naming { get; } = naming ?? Families.Naming(family);
 
     public string Path { get; } = path;
 

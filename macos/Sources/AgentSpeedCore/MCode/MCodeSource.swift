@@ -1,6 +1,6 @@
 import Foundation
 
-/// Follows MiniMax Code (`mcode`) for the live monitor (METRICS 4.22): the databases of its location list, one reader
+/// Follows MiniMax Code (`mcode`) for the live monitor (METRICS 4.23): the databases of its location list, one reader
 /// each in list order, a session read once.
 ///
 /// Not thread-safe: owned by `TranscriptSession` on its serial queue.
